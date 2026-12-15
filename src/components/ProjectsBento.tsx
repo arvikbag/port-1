@@ -459,7 +459,8 @@ export function ProjectsBento({ onOpenProject }: ProjectsBentoProps) {
   }, []);
 
   return (
-    <section id="projects" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section id="projects" className="section-sand py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
@@ -541,6 +542,7 @@ export function ProjectsBento({ onOpenProject }: ProjectsBentoProps) {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );

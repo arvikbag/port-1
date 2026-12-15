@@ -3,10 +3,10 @@
 @layer base {
   :root,
   [data-theme="light"] {
-    --bg: #f6f6f3;
-    --bg-subtle: #ededeb;
+    --bg: #f6f6f2;
+    --bg-subtle: #ecece6;
     --surface: #ffffff;
-    --surface-muted: #f9fafb;
+    --surface-muted: #f8fafc;
     --border: #e2e4e9;
     --border-strong: #cbd2dc;
     --ink: #0f172a;
@@ -16,12 +16,14 @@
     --accent-soft: #eff6ff;
     --accent-warm: #ea580c;
     --accent-warm-soft: #fff7ed;
-    --wash-a: rgba(59, 130, 246, 0.11);
-    --wash-b: rgba(249, 115, 22, 0.09);
-    --wash-c: rgba(16, 185, 129, 0.07);
-    --band-bg: linear-gradient(135deg, rgba(239, 246, 255, 0.78) 0%, rgba(255, 250, 245, 0.85) 55%, rgba(236, 253, 245, 0.72) 100%);
-    --contact-bg: linear-gradient(135deg, #ffffff 0%, #f5f8ff 50%, #fff7f1 100%);
-    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -12px rgba(15, 23, 42, 0.08);
+    --sec-sky: #eef3fb;
+    --sec-sand: #f9f3ec;
+    --sec-mint: #eef6f2;
+    --sec-deep: #0f172a;
+    --sec-deep-surface: #182235;
+    --sec-deep-muted: #1e293b;
+    --sec-deep-border: #2b384f;
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -12px rgba(15, 23, 42, 0.08);
   }
 
   [data-theme="dark"] {
@@ -38,11 +40,13 @@
     --accent-soft: rgba(59, 130, 246, 0.14);
     --accent-warm: #fb923c;
     --accent-warm-soft: rgba(251, 146, 60, 0.14);
-    --wash-a: rgba(59, 130, 246, 0.13);
-    --wash-b: rgba(249, 115, 22, 0.09);
-    --wash-c: rgba(16, 185, 129, 0.08);
-    --band-bg: linear-gradient(135deg, rgba(23, 37, 84, 0.32) 0%, rgba(17, 24, 39, 0.7) 55%, rgba(6, 78, 59, 0.22) 100%);
-    --contact-bg: linear-gradient(135deg, #111827 0%, #131c2e 55%, #1d1924 100%);
+    --sec-sky: #101827;
+    --sec-sand: #131924;
+    --sec-mint: #0e1722;
+    --sec-deep: #070b12;
+    --sec-deep-surface: #111827;
+    --sec-deep-muted: #182234;
+    --sec-deep-border: #243044;
     --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 32px -12px rgba(0, 0, 0, 0.45);
   }
 
@@ -53,11 +57,6 @@
 
   body {
     background-color: var(--bg);
-    background-image:
-      radial-gradient(ellipse 60% 42% at 12% 4%, var(--wash-b), transparent 65%),
-      radial-gradient(ellipse 55% 40% at 88% 8%, var(--wash-a), transparent 65%),
-      radial-gradient(ellipse 55% 45% at 50% 62%, var(--wash-c), transparent 70%);
-    background-attachment: fixed;
     color: var(--ink);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
@@ -105,14 +104,38 @@
   border-color: var(--border-strong);
 }
 
-.aesthetic-band {
-  background: var(--band-bg);
+/* Alternating Plain Section Backgrounds (Light + Deep) */
+.section-sky {
+  background-color: var(--sec-sky);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
 
-.contact-wash {
-  background: var(--contact-bg);
+.section-sand {
+  background-color: var(--sec-sand);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-mint {
+  background-color: var(--sec-mint);
+  border-top: 1px solid var(--border);
+}
+
+.section-deep {
+  background-color: var(--sec-deep);
+  --surface: var(--sec-deep-surface);
+  --surface-muted: var(--sec-deep-muted);
+  --border: var(--sec-deep-border);
+  --border-strong: #3b4c68;
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --ink-faint: #94a3b8;
+  --accent: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-warm: #fb923c;
+  --accent-warm-soft: rgba(251, 146, 60, 0.16);
+  color: #f8fafc;
 }
 
 @media (pointer: fine) {

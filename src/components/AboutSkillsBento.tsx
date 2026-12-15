@@ -42,46 +42,47 @@ export function AboutSkillsBento() {
 
   return (
     <>
-      {/* Experience, Education & Recognition */}
-      <section id="about" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
-              Background
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
-              Experience &amp;{' '}
-              <span className="font-serif-display font-normal italic text-[var(--accent-warm)]">
-                Education
-              </span>
-            </h2>
-          </div>
+      {/* Deep Section: Experience, Education & Recognition */}
+      <section id="about" className="section-deep py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+                Background
+              </p>
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+                Experience &amp;{' '}
+                <span className="font-serif-display font-normal italic text-[var(--accent-warm)]">
+                  Education
+                </span>
+              </h2>
+            </div>
 
-          <div className="font-mono-code flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setViewSource(false)}
-              className={`rounded-lg px-3 py-1 font-medium transition-colors ${
-                !viewSource
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              Formatted
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewSource(true)}
-              className={`rounded-lg px-3 py-1 font-medium transition-colors ${
-                viewSource
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              JSON
-            </button>
+            <div className="font-mono-code flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewSource(false)}
+                className={`rounded-lg px-3 py-1 font-medium transition-colors ${
+                  !viewSource
+                    ? 'bg-white text-slate-950'
+                    : 'text-[var(--ink-muted)] hover:text-white'
+                }`}
+              >
+                Formatted
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewSource(true)}
+                className={`rounded-lg px-3 py-1 font-medium transition-colors ${
+                  viewSource
+                    ? 'bg-white text-slate-950'
+                    : 'text-[var(--ink-muted)] hover:text-white'
+                }`}
+              >
+                JSON
+              </button>
+            </div>
           </div>
-        </div>
 
         {viewSource ? (
           <div className="overflow-x-auto rounded-2xl border border-[#1f2937] bg-[#0d1117] p-5 font-mono-code text-xs leading-relaxed text-slate-200 shadow-lg">
@@ -240,8 +241,8 @@ export function AboutSkillsBento() {
         )}
       </section>
 
-      {/* Skills & Tools Grid inside Soft Aesthetic Wash Band */}
-      <section id="skills" className="aesthetic-band py-14">
+      {/* Light Sky-Tinted Section: Skills & Tools */}
+      <section id="skills" className="section-sky py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>

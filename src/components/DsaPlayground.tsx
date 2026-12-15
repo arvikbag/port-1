@@ -111,7 +111,8 @@ export function DsaPlayground() {
   };
 
   return (
-    <section id="dsa-lab" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <section id="dsa-lab" className="section-deep py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="studio-card rounded-3xl p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -205,6 +206,7 @@ export function DsaPlayground() {
             )}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

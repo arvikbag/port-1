@@ -52,6 +52,9 @@ export interface AchievementItem {
   description: string;
 }
 
+const withBase = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
 export const PROFILE = {
   name: 'Arvik Bag',
   firstName: 'Arvik',
@@ -73,9 +76,9 @@ export const PROFILE = {
   phoneHref: 'tel:+918167059725',
   github: 'https://github.com/arvikbag',
   linkedin: 'https://www.linkedin.com/in/arvikbag',
-  resumeUrl: '/resume.pdf?v=2',
-  avatarUrl: '/profile.jpg',
-  cutoutAvatarUrl: '/profile-cutout.png',
+  resumeUrl: withBase('resume.pdf?v=2'),
+  avatarUrl: withBase('profile.jpg'),
+  cutoutAvatarUrl: withBase('profile-cutout.png'),
 };
 
 export const STATS = [

@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+tsconfig.tsbuildinfo
+
+# Vite & Logs
+.vite/
+*.log
+npm-debug.log*
+
+# Environment & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db

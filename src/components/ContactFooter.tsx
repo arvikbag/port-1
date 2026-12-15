@@ -28,7 +28,7 @@ export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void })
   return (
     <>
       <section id="contact" className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6">
-        <div className="studio-card rounded-3xl p-6 sm:p-10">
+        <div className="studio-card contact-wash rounded-3xl p-6 sm:p-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">

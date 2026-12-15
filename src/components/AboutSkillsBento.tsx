@@ -9,18 +9,18 @@ const STAGE_NOTES: Record<string, string> = {
   'Hiring Review': 'Collaborative status visibility & structured decision summaries.',
 };
 
-function getSkillIcon(id: string) {
+function getSkillBadge(id: string) {
   switch (id) {
     case 'languages':
-      return <Code2 className="h-4 w-4 text-[var(--accent)]" />;
+      return { icon: <Code2 className="h-4 w-4" />, box: 'bg-blue-500/12 text-blue-600 dark:text-blue-400' };
     case 'frontend':
-      return <Globe className="h-4 w-4 text-[var(--accent)]" />;
+      return { icon: <Globe className="h-4 w-4" />, box: 'bg-orange-500/12 text-orange-600 dark:text-orange-400' };
     case 'backend':
-      return <Database className="h-4 w-4 text-[var(--accent)]" />;
+      return { icon: <Database className="h-4 w-4" />, box: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' };
     case 'tools':
-      return <Wrench className="h-4 w-4 text-[var(--accent)]" />;
+      return { icon: <Wrench className="h-4 w-4" />, box: 'bg-violet-500/12 text-violet-600 dark:text-violet-400' };
     default:
-      return <Cpu className="h-4 w-4 text-[var(--accent)]" />;
+      return { icon: <Cpu className="h-4 w-4" />, box: 'bg-amber-500/12 text-amber-600 dark:text-amber-400' };
   }
 }
 
@@ -240,60 +240,67 @@ export function AboutSkillsBento() {
         )}
       </section>
 
-      {/* Skills & Tools Grid */}
-      <section id="skills" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
-              Capabilities
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
-              Skills &amp;{' '}
-              <span className="font-serif-display font-normal italic text-[var(--accent)]">
-                Technologies
-              </span>
-            </h2>
-          </div>
-
-          <div className="studio-card rounded-full px-4 py-1.5 font-mono-code text-xs text-[var(--ink-muted)]">
-            {hoveredSkill ? `${hoveredSkill.name} — ${hoveredSkill.note}` : 'Hover a skill to inspect'}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {SKILL_GROUPS.map((group) => (
-            <div
-              key={group.id}
-              className={`studio-card studio-card-hover rounded-2xl p-5 ${
-                group.id === 'core' ? 'md:col-span-2 lg:col-span-2' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <div className="flex items-center gap-2">
-                  {getSkillIcon(group.id)}
-                  <h3 className="text-sm font-bold text-[var(--ink)]">{group.title}</h3>
-                </div>
-                <span className="font-mono-code text-[10px] text-[var(--ink-faint)]">
-                  {group.code.slice(0, 2)}
+      {/* Skills & Tools Grid inside Soft Aesthetic Wash Band */}
+      <section id="skills" className="aesthetic-band py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+                Capabilities
+              </p>
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+                Skills &amp;{' '}
+                <span className="font-serif-display font-normal italic text-[var(--accent)]">
+                  Technologies
                 </span>
-              </div>
-
-              <div className="mt-3.5 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <button
-                    key={item.name}
-                    type="button"
-                    onMouseEnter={() => setHoveredSkill(item)}
-                    onFocus={() => setHoveredSkill(item)}
-                    onMouseLeave={() => setHoveredSkill(null)}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
+              </h2>
             </div>
-          ))}
+
+            <div className="studio-card rounded-full px-4 py-1.5 font-mono-code text-xs text-[var(--ink-muted)]">
+              {hoveredSkill ? `${hoveredSkill.name} — ${hoveredSkill.note}` : 'Hover a skill to inspect'}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {SKILL_GROUPS.map((group) => {
+              const badge = getSkillBadge(group.id);
+              return (
+                <div
+                  key={group.id}
+                  className={`studio-card studio-card-hover rounded-2xl p-5 ${
+                    group.id === 'core' ? 'md:col-span-2 lg:col-span-2' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${badge.box}`}>
+                        {badge.icon}
+                      </span>
+                      <h3 className="text-sm font-bold text-[var(--ink)]">{group.title}</h3>
+                    </div>
+                    <span className="font-mono-code text-[10px] text-[var(--ink-faint)]">
+                      {group.code.slice(0, 2)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3.5 flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <button
+                        key={item.name}
+                        type="button"
+                        onMouseEnter={() => setHoveredSkill(item)}
+                        onFocus={() => setHoveredSkill(item)}
+                        onMouseLeave={() => setHoveredSkill(null)}
+                        className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </>

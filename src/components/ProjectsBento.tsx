@@ -307,22 +307,20 @@ function ProjectCard({
 }) {
   const [tab, setTab] = useState<CardTab>('demo');
 
-  const icon =
-    project.id === 'cinesage' ? (
-      <Film className="h-5 w-5" />
-    ) : project.id === 'atm-cpp' ? (
-      <Building2 className="h-5 w-5" />
-    ) : (
-      <ShieldCheck className="h-5 w-5" />
-    );
+  const iconStyle =
+    project.id === 'cinesage'
+      ? { icon: <Film className="h-5 w-5" />, bg: 'bg-blue-500/12 text-blue-600 dark:text-blue-400', strip: 'border-t-blue-500' }
+      : project.id === 'atm-cpp'
+      ? { icon: <Building2 className="h-5 w-5" />, bg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400', strip: 'border-t-emerald-500' }
+      : { icon: <ShieldCheck className="h-5 w-5" />, bg: 'bg-orange-500/12 text-orange-600 dark:text-orange-400', strip: 'border-t-orange-500' };
 
   return (
-    <div className="studio-card studio-card-hover flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7">
+    <div className={`studio-card studio-card-hover flex h-full flex-col justify-between rounded-3xl border-t-2 ${iconStyle.strip} p-6 sm:p-7`}>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              {icon}
+            <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${iconStyle.bg}`}>
+              {iconStyle.icon}
             </span>
             <div>
               <span className="font-mono-code text-[11px] font-semibold text-[var(--accent-warm)]">

@@ -37,10 +37,10 @@ const SHELL_COMMANDS = [
 ];
 
 const HERO_METRICS = [
-  { val: '01', label: 'SDE Intern', sub: 'Kanishk Services (ATS)' },
-  { val: '03+', label: 'Projects', sub: 'Web, C++ & Risk Logic' },
-  { val: '#8', label: 'IIT KGP', sub: 'StratQuest National' },
-  { val: '4th', label: 'Year B.Tech', sub: 'CS & Business Systems' },
+  { val: '01', label: 'SDE Intern', sub: 'Kanishk Services (ATS)', tint: 'border-t-blue-500' },
+  { val: '03+', label: 'Projects', sub: 'Web, C++ & Risk Logic', tint: 'border-t-orange-500' },
+  { val: '#8', label: 'IIT KGP', sub: 'StratQuest National', tint: 'border-t-emerald-500' },
+  { val: '4th', label: 'Year B.Tech', sub: 'CS & Business Systems', tint: 'border-t-violet-500' },
 ];
 
 export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
@@ -288,8 +288,8 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
           {/* Clean 4-Metric Row */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {HERO_METRICS.map((m) => (
-              <div key={m.label} className="studio-card rounded-2xl p-4">
-                <p className="text-2xl font-extrabold tracking-tight text-[var(--accent)]">
+              <div key={m.label} className={`studio-card rounded-2xl border-t-2 ${m.tint} p-4`}>
+                <p className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">
                   {m.val}
                 </p>
                 <p className="mt-1 text-xs font-bold text-[var(--ink)]">{m.label}</p>
@@ -299,14 +299,18 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
           </div>
         </motion.div>
 
-        {/* Right Full-Color Studio Portrait Card */}
+        {/* Right Full-Color Studio Portrait Card with Soft Aesthetic Glow */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="lg:col-span-5"
+          className="relative lg:col-span-5"
         >
-          <div className="studio-card overflow-hidden rounded-3xl p-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-orange-400/20 via-blue-400/15 to-emerald-400/15 blur-2xl"
+          />
+          <div className="studio-card relative overflow-hidden rounded-3xl p-4">
             <div className="overflow-hidden rounded-2xl bg-[#f5f1ea]">
               <img
                 src={PROFILE.avatarUrl}

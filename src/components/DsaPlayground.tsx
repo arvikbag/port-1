@@ -1,16 +1,25 @@
 import { useRef, useState } from 'react';
+import { Play, Shuffle, Square } from 'lucide-react';
 
-type Algo = 'bubble' | 'selection';
+type AlgoType = 'bubble' | 'selection' | 'insertion';
 
-const INITIAL_ARRAY = [64, 25, 48, 12, 85, 34, 19, 72, 41, 29];
+const ALGO_INFO: Record<AlgoType, { name: string; complexity: string }> = {
+  bubble: { name: 'Bubble Sort', complexity: 'O(n²) Time • O(1) Space' },
+  selection: { name: 'Selection Sort', complexity: 'O(n²) Time • O(1) Space' },
+  insertion: { name: 'Insertion Sort', complexity: 'O(n²) Worst • O(n) Best' },
+};
+
+function generateArray(size = 16) {
+  return Array.from({ length: size }, () => Math.floor(Math.random() * 75) + 20);
+}
 
 export function DsaPlayground() {
-  const [arr, setArr] = useState<number[]>(INITIAL_ARRAY);
-  const [algo, setAlgo] = useState<Algo>('bubble');
-  const [pointers, setPointers] = useState<{ i: number; j: number }>({ i: -1, j: -1 });
-  const [stats, setStats] = useState({ cmp: 0, swp: 0 });
+  const [bars, setBars] = useState<number[]>(() => generateArray());
+  const [algo, setAlgo] = useState<AlgoType>('bubble');
+  const [activePair, setActivePair] = useState<number[]>([]);
+  const [sortedFrom, setSortedFrom] = useState<number>(999);
   const [running, setRunning] = useState(false);
-  const [trace, setTrace] = useState('ready: click run or shuffle to inspect array memory');
+  const [stats, setStats] = useState({ comparisons: 0, swaps: 0 });
   const cancelRef = useRef(false);
 
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -18,151 +27,182 @@ export function DsaPlayground() {
   const handleShuffle = () => {
     cancelRef.current = true;
     setRunning(false);
-    setPointers({ i: -1, j: -1 });
-    setStats({ cmp: 0, swp: 0 });
-    const next = Array.from({ length: 10 }, () => Math.floor(Math.random() * 85) + 10);
-    setArr(next);
-    setTrace(`shuffled: [${next.join(', ')}]`);
+    setActivePair([]);
+    setSortedFrom(999);
+    setStats({ comparisons: 0, swaps: 0 });
+    setBars(generateArray());
   };
 
-  const handleRun = async () => {
+  const handleStop = () => {
+    cancelRef.current = true;
+    setRunning(false);
+    setActivePair([]);
+  };
+
+  const runSort = async () => {
     if (running) return;
     cancelRef.current = false;
     setRunning(true);
-    const a = [...arr];
-    const n = a.length;
-    let cmp = 0;
+    setSortedFrom(999);
+    let comp = 0;
     let swp = 0;
+    const arr = [...bars];
+    const n = arr.length;
+    const delay = 45;
 
     if (algo === 'bubble') {
       for (let i = 0; i < n - 1; i++) {
         for (let j = 0; j < n - i - 1; j++) {
           if (cancelRef.current) return;
-          cmp++;
-          setPointers({ i: j, j: j + 1 });
-          if (a[j] > a[j + 1]) {
-            [a[j], a[j + 1]] = [a[j + 1], a[j]];
+          setActivePair([j, j + 1]);
+          comp++;
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
             swp++;
-            setArr([...a]);
-            setTrace(`swap(arr[${j}], arr[${j + 1}]) -> ${a[j]} < ${a[j + 1]}`);
-          } else {
-            setTrace(`cmp(arr[${j}]=${a[j]}, arr[${j + 1}]=${a[j + 1]}) -> ok`);
+            setBars([...arr]);
           }
-          setStats({ cmp, swp });
-          await sleep(140);
+          setStats({ comparisons: comp, swaps: swp });
+          await sleep(delay);
         }
+        setSortedFrom(n - i - 1);
       }
-    } else {
+      setSortedFrom(0);
+    } else if (algo === 'selection') {
       for (let i = 0; i < n - 1; i++) {
         let minIdx = i;
         for (let j = i + 1; j < n; j++) {
           if (cancelRef.current) return;
-          cmp++;
-          setPointers({ i: minIdx, j });
-          if (a[j] < a[minIdx]) minIdx = j;
-          setTrace(`scan: min=arr[${minIdx}](${a[minIdx]}), idx=${j}`);
-          setStats({ cmp, swp });
-          await sleep(140);
+          setActivePair([minIdx, j]);
+          comp++;
+          if (arr[j] < arr[minIdx]) minIdx = j;
+          setStats({ comparisons: comp, swaps: swp });
+          await sleep(delay);
         }
         if (minIdx !== i) {
-          [a[i], a[minIdx]] = [a[minIdx], a[i]];
+          [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
           swp++;
-          setArr([...a]);
+          setBars([...arr]);
         }
       }
+      setSortedFrom(0);
+    } else {
+      for (let i = 1; i < n; i++) {
+        const key = arr[i];
+        let j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+          if (cancelRef.current) return;
+          setActivePair([j, j + 1]);
+          comp++;
+          swp++;
+          arr[j + 1] = arr[j];
+          j--;
+          setBars([...arr]);
+          setStats({ comparisons: comp, swaps: swp });
+          await sleep(delay);
+        }
+        arr[j + 1] = key;
+        setBars([...arr]);
+      }
+      setSortedFrom(0);
     }
 
-    setPointers({ i: -1, j: -1 });
-    setTrace(`sorted in ${cmp} comparisons, ${swp} swaps.`);
+    setActivePair([]);
     setRunning(false);
   };
 
   return (
-    <section id="dsa-lab" className="border-b border-[var(--border)] py-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+    <section id="dsa-lab" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="studio-card rounded-3xl p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="font-mono-code text-xs text-[var(--accent)]">03 // memory debugger</span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink)]">
-              Array Sort Visualizer
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+              Interactive Playground
+            </p>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+              DSA Sorting Visualizer
             </h2>
           </div>
 
-          <div className="font-mono-code flex items-center gap-2 text-xs">
-            {(['bubble', 'selection'] as Algo[]).map((type) => (
+          <div className="flex flex-wrap gap-2">
+            {(['bubble', 'selection', 'insertion'] as AlgoType[]).map((type) => (
               <button
                 key={type}
                 type="button"
                 disabled={running}
                 onClick={() => setAlgo(type)}
-                className={`border px-2.5 py-1 disabled:opacity-50 ${
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
                   algo === type
-                    ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
-                    : 'border-[var(--border)] text-[var(--ink-muted)]'
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                {type}_sort
+                {ALGO_INFO[type].name}
               </button>
             ))}
           </div>
         </div>
 
-        {/* GDB-Style Memory Cells */}
-        <div className="mt-6 border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5">
-          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-            {arr.map((val, idx) => {
-              const isI = pointers.i === idx;
-              const isJ = pointers.j === idx;
-              return (
-                <div key={idx} className="font-mono-code text-center">
-                  <div className="text-[9px] text-[var(--ink-faint)]">
-                    0x{(idx * 4).toString(16).padStart(2, '0')}
-                  </div>
-                  <div
-                    className={`mt-1 border py-2.5 text-sm font-bold tabular-nums transition-colors ${
-                      isI
-                        ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
-                        : isJ
-                        ? 'border-[var(--amber)] bg-amber-500/10 text-[var(--amber)]'
-                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink)]'
-                    }`}
-                  >
-                    {val}
-                  </div>
-                  <div className="mt-1 h-4 text-[10px]">
-                    {isI && <span className="text-[var(--accent)]">^i</span>}
-                    {isJ && <span className="text-[var(--amber)]">^j</span>}
-                  </div>
-                </div>
-              );
-            })}
+        <div className="mt-6 flex h-40 items-end gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 sm:gap-2">
+          {bars.map((val, idx) => {
+            const isActive = activePair.includes(idx);
+            const isSorted = idx >= sortedFrom;
+            return (
+              <div
+                key={idx}
+                style={{ height: `${val}%` }}
+                className={`flex-1 rounded-t-md transition-all duration-100 ${
+                  isActive
+                    ? 'bg-[var(--accent-warm)]'
+                    : isSorted
+                    ? 'bg-emerald-500'
+                    : 'bg-[var(--accent)]'
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2 font-mono-code text-xs">
+            <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[var(--ink-muted)]">
+              {ALGO_INFO[algo].complexity}
+            </span>
+            <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[var(--ink)]">
+              Comparisons: {stats.comparisons}
+            </span>
+            <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-[var(--ink)]">
+              Swaps: {stats.swaps}
+            </span>
           </div>
 
-          <div className="font-mono-code mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-xs">
-            <div className="text-[var(--ink-muted)]">
-              <span className="text-[var(--accent)]">&gt;</span> {trace}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[var(--ink-faint)]">
-                cmp:{stats.cmp} swp:{stats.swp}
-              </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShuffle}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)]"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Shuffle
+            </button>
+            {running ? (
               <button
                 type="button"
-                onClick={handleShuffle}
-                className="border border-[var(--border)] px-3 py-1 text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                onClick={handleStop}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-warm)] px-4 py-2 text-xs font-semibold text-white"
               >
-                shuffle
+                <Square className="h-3.5 w-3.5 fill-current" />
+                Stop
               </button>
+            ) : (
               <button
                 type="button"
-                onClick={handleRun}
-                disabled={running}
-                className="border border-[var(--ink)] bg-[var(--ink)] px-3.5 py-1 text-[11px] font-semibold text-[var(--bg)] disabled:opacity-50"
+                onClick={runSort}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
               >
-                {running ? 'running...' : 'run()'}
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Run Sort
               </button>
-            </div>
+            )}
           </div>
         </div>
       </div>

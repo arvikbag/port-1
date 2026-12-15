@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useMotionValue } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 type CursorMode = 'default' | 'pointer' | 'text';
 
@@ -7,12 +7,13 @@ export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
-  const [tag, setTag] = useState('');
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
-  const [clicking, setClicking] = useState(false);
+  const [pressed, setPressed] = useState(false);
 
   const rawX = useMotionValue(-100);
   const rawY = useMotionValue(-100);
+
+  const ringX = useSpring(rawX, { stiffness: 420, damping: 32, mass: 0.28 });
+  const ringY = useSpring(rawY, { stiffness: 420, damping: 32, mass: 0.28 });
 
   useEffect(() => {
     const fine = window.matchMedia('(pointer: fine)').matches;
@@ -25,41 +26,21 @@ export function CustomCursor() {
       setVisible(true);
       rawX.set(e.clientX);
       rawY.set(e.clientY);
-      setCoords({ x: Math.round(e.clientX), y: Math.round(e.clientY) });
 
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
       if (target.closest('input, textarea, [contenteditable="true"]')) {
         setMode('text');
-        setTag('');
-        return;
-      }
-
-      const custom = target.closest<HTMLElement>('[data-cursor]');
-      if (custom) {
+      } else if (target.closest('a, button, [role="button"]')) {
         setMode('pointer');
-        setTag(custom.getAttribute('data-cursor') || '');
-        return;
+      } else {
+        setMode('default');
       }
-
-      const interactive = target.closest<HTMLElement>('a, button, [role="button"]');
-      if (interactive) {
-        setMode('pointer');
-        if (interactive.tagName === 'A' && (interactive as HTMLAnchorElement).target === '_blank') {
-          setTag('ext');
-        } else {
-          setTag('exec');
-        }
-        return;
-      }
-
-      setMode('default');
-      setTag('');
     };
 
-    const onDown = () => setClicking(true);
-    const onUp = () => setClicking(false);
+    const onDown = () => setPressed(true);
+    const onUp = () => setPressed(false);
     const onLeave = () => setVisible(false);
 
     window.addEventListener('mousemove', onMove, { passive: true });
@@ -79,54 +60,44 @@ export function CustomCursor() {
   if (!enabled || !visible) return null;
 
   return (
-    <motion.div
-      aria-hidden="true"
-      style={{ x: rawX, y: rawY }}
-      className="pointer-events-none fixed top-0 left-0 z-[80]"
-    >
-      {mode === 'text' ? (
-        <div className="-mt-2.5 h-5 w-[2px] bg-[var(--accent)]" />
-      ) : (
-        <div className="relative">
-          {/* Crisp Architectural CAD Crosshair + Vector Tip */}
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            className={`transition-transform duration-100 ${clicking ? 'scale-90' : 'scale-100'}`}
-          >
-            <path
-              d="M2 2L17 8.5L10.5 10.8L8.2 17.5L2 2Z"
-              fill={mode === 'pointer' ? 'var(--accent)' : 'var(--ink)'}
-              stroke="var(--bg)"
-              strokeWidth="1.4"
-              strokeLinejoin="miter"
-            />
-            {mode === 'pointer' && (
-              <rect
-                x="14"
-                y="14"
-                width="6"
-                height="6"
-                stroke="var(--accent)"
-                strokeWidth="1.2"
-              />
-            )}
-          </svg>
+    <>
+      {/* Smooth Trailing Outer Circle */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          x: ringX,
+          y: ringY,
+          translateX: '-50%',
+          translateY: '-50%',
+          borderColor: mode === 'pointer' ? 'var(--accent)' : 'var(--border-strong)',
+          backgroundColor: mode === 'pointer' ? 'var(--accent-soft)' : 'transparent',
+        }}
+        animate={{
+          width: mode === 'pointer' ? 40 : mode === 'text' ? 3 : 28,
+          height: mode === 'pointer' ? 40 : mode === 'text' ? 20 : 28,
+          borderRadius: mode === 'text' ? '2px' : '9999px',
+          scale: pressed ? 0.85 : 1,
+        }}
+        transition={{ duration: 0.16, ease: 'easeOut' }}
+        className="pointer-events-none fixed top-0 left-0 z-[80] border-[1.5px]"
+      />
 
-          {/* Subtle Coordinate / Action Bracket */}
-          <div className="font-mono-code absolute top-5 left-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[9px] leading-none whitespace-nowrap text-[var(--ink-muted)]">
-            {mode === 'pointer' && tag ? (
-              <span className="text-[var(--accent)]">[{tag}]</span>
-            ) : (
-              <span>
-                {coords.x},{coords.y}
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-    </motion.div>
+      {/* Instant 1:1 Precision Core Dot */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          x: rawX,
+          y: rawY,
+          translateX: '-50%',
+          translateY: '-50%',
+          backgroundColor: mode === 'pointer' ? 'var(--accent-warm)' : 'var(--ink)',
+        }}
+        animate={{
+          scale: mode === 'text' ? 0 : pressed ? 1.4 : 1,
+        }}
+        transition={{ duration: 0.1 }}
+        className="pointer-events-none fixed top-0 left-0 z-[81] h-2 w-2 rounded-full"
+      />
+    </>
   );
 }

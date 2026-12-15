@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ArrowUpRight, Download, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 interface ResumeModalProps {
@@ -20,42 +21,47 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[86vh] w-full max-w-4xl flex-col border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4"
+        className="studio-card flex h-[86vh] w-full max-w-4xl flex-col rounded-3xl p-4 sm:p-5"
       >
-        <div className="font-mono-code flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3 text-xs">
-          <span className="text-[var(--ink)]">resume.pdf — {PROFILE.name}</span>
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-[var(--ink)]">{PROFILE.name} — Resume.pdf</h3>
+            <p className="text-xs text-[var(--ink-faint)]">B.Tech CSBS • Ganpat University</p>
+          </div>
+
+          <div className="flex items-center gap-2">
             <a
               href={PROFILE.resumeUrl}
               download="Arvik_Bag_Resume.pdf"
-              className="border border-[var(--accent)] bg-[var(--accent-dim)] px-3 py-1 text-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white"
             >
-              download
+              <Download className="h-3.5 w-3.5" /> Download
             </a>
             <a
               href={PROFILE.resumeUrl}
               target="_blank"
               rel="noreferrer"
-              className="border border-[var(--border)] px-3 py-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
             >
-              new tab ↗
+              Open <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="text-[var(--ink-faint)] hover:text-[var(--ink)]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              aria-label="Close"
             >
-              [esc]
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="mt-3 flex-1 border border-[var(--border)] bg-[var(--bg)]">
+        <div className="mt-3 flex-1 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]">
           <iframe src={PROFILE.resumeUrl} title="Arvik Bag Resume" className="h-full w-full" />
         </div>
       </div>

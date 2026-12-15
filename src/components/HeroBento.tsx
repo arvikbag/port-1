@@ -1,5 +1,17 @@
 import { FormEvent, KeyboardEvent, useEffect, useState } from 'react';
-import { ArrowDownRight, Check, Copy, Download, ExternalLink } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  Check,
+  Contact,
+  Copy,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Terminal,
+} from 'lucide-react';
 import { ACHIEVEMENTS, EDUCATION, EXPERIENCE, PROFILE, PROJECTS, SKILL_GROUPS } from '../data/portfolioData';
 
 interface HeroBentoProps {
@@ -15,8 +27,8 @@ interface ShellEntry {
 const SHELL_COMMANDS = [
   'help',
   'whoami',
-  'ls projects',
-  'cat experience.log',
+  'projects',
+  'experience',
   'skills',
   'education',
   'awards',
@@ -24,16 +36,24 @@ const SHELL_COMMANDS = [
   'clear',
 ];
 
+const HERO_METRICS = [
+  { val: '01', label: 'SDE Intern', sub: 'Kanishk Services (ATS)' },
+  { val: '03+', label: 'Projects', sub: 'Web, C++ & Risk Logic' },
+  { val: '#8', label: 'IIT KGP', sub: 'StratQuest National' },
+  { val: '4th', label: 'Year B.Tech', sub: 'CS & Business Systems' },
+];
+
 export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
   const [copied, setCopied] = useState(false);
   const [istTime, setIstTime] = useState('');
+  const [showShell, setShowShell] = useState(false);
   const [cmdInput, setCmdInput] = useState('');
   const [shellHistory, setShellHistory] = useState<ShellEntry[]>([
     {
       cmd: 'whoami',
       out: [
-        'Arvik Bag — Full-Stack & Python Developer (B.Tech CSBS, Ganpat University)',
-        'Prev Intern: Kanishk Services Pvt Ltd (Applicant Tracking System Dev)',
+        'Arvik Bag — Full-Stack & Python Developer',
+        'Intern @ Kanishk Services Pvt Ltd (ATS Development) • B.Tech CSBS @ Ganpat University',
       ],
     },
   ]);
@@ -45,7 +65,7 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
           timeZone: 'Asia/Kolkata',
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false,
+          hour12: true,
         }).format(new Date())
       );
     };
@@ -58,7 +78,7 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
-      onNotify(`copied ${PROFILE.email}`);
+      onNotify(`Copied ${PROFILE.email}`);
       setTimeout(() => setCopied(false), 1800);
     } catch {
       window.location.href = `mailto:${PROFILE.email}`;
@@ -85,7 +105,7 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
     a.download = 'Arvik_Bag.vcf';
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('saved Arvik_Bag.vcf');
+    onNotify('Saved Arvik_Bag.vcf contact card');
   };
 
   const executeCommand = (raw: string) => {
@@ -98,30 +118,24 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
 
     let out: string[] = [];
     if (cmd === 'help') {
-      out = [
-        'commands: whoami | ls projects | cat experience.log | skills | education | awards | resume | clear',
-        'tip: press Tab to autocomplete, or press ? anywhere for keyboard shortcuts.',
-      ];
+      out = ['Commands: whoami | projects | experience | skills | education | awards | resume | clear'];
     } else if (cmd === 'whoami') {
-      out = [
-        `${PROFILE.name} — ${PROFILE.roles[0]} / ${PROFILE.roles[1]}`,
-        `email: ${PROFILE.email} | github: github.com/arvikbag`,
-      ];
-    } else if (cmd === 'ls projects' || cmd === 'projects') {
-      out = PROJECTS.map((p) => `${p.number}  ${p.id.padEnd(10)}  [${p.tech.join(', ')}]  ${p.title}`);
-    } else if (cmd === 'cat experience.log' || cmd === 'experience') {
-      out = EXPERIENCE.map((e) => `[${e.period}] ${e.role} @ ${e.company} — ${e.description}`);
+      out = [`${PROFILE.name} — ${PROFILE.email} | ${PROFILE.github}`];
+    } else if (cmd === 'projects') {
+      out = PROJECTS.map((p) => `[${p.number}] ${p.title} (${p.tech.join(', ')})`);
+    } else if (cmd === 'experience') {
+      out = EXPERIENCE.map((e) => `${e.role} @ ${e.company} (${e.period}) — ${e.description}`);
     } else if (cmd === 'skills') {
-      out = SKILL_GROUPS.map((g) => `${g.title.padEnd(20)} : ${g.items.map((i) => i.name).join(', ')}`);
+      out = SKILL_GROUPS.map((g) => `${g.title}: ${g.items.map((i) => i.name).join(', ')}`);
     } else if (cmd === 'education') {
-      out = EDUCATION.map((e) => `${e.period.padEnd(12)} ${e.degree} (${e.scoreLabel}: ${e.scoreValue})`);
+      out = EDUCATION.map((e) => `${e.period} | ${e.degree} (${e.scoreLabel}: ${e.scoreValue})`);
     } else if (cmd === 'awards') {
-      out = ACHIEVEMENTS.map((a) => `* ${a.title} [${a.tag}]`);
+      out = ACHIEVEMENTS.map((a) => `★ ${a.title} [${a.tag}]`);
     } else if (cmd === 'resume') {
       onOpenResume();
-      out = ['opening resume.pdf viewer...'];
+      out = ['Opening resume.pdf...'];
     } else {
-      out = [`zsh: command not found: ${cmd}. type "help".`];
+      out = [`Unknown command: "${cmd}". Try "help".`];
     }
 
     setShellHistory((prev) => [...prev.slice(-4), { cmd, out }]);
@@ -137,183 +151,218 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
     if (e.key === 'Tab') {
       e.preventDefault();
       const val = cmdInput.trim().toLowerCase();
-      if (!val) return;
       const match = SHELL_COMMANDS.find((c) => c.startsWith(val));
       if (match) setCmdInput(match);
     }
   };
 
   return (
-    <section id="home" className="border-b border-[var(--border)] pt-10 pb-14 sm:pt-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Raw Editorial Intro + Shell */}
-          <div className="lg:col-span-8">
-            <div className="font-mono-code flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-2 text-[var(--ink)]">
-                <span className="h-2 w-2 bg-[var(--accent)]" />
-                open to sde &amp; internship roles
-              </span>
-              <span className="text-[var(--border-strong)]">/</span>
-              <span>gujarat &amp; kharagpur, in</span>
-              <span className="text-[var(--border-strong)]">/</span>
-              <span className="tabular-nums">{istTime || '00:00'} IST</span>
-            </div>
+    <section id="home" className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        {/* Left Editorial Intro */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="lg:col-span-7"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              {PROFILE.availability}
+            </span>
+            <span className="font-mono-code text-xs text-[var(--ink-faint)]">
+              {istTime || 'Live'} IST
+            </span>
+          </div>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-[var(--ink)] sm:text-6xl">
-              Arvik Bag
-            </h1>
-            <p className="font-mono-code mt-2 text-sm text-[var(--accent)] sm:text-base">
-              Full-Stack &amp; Python Developer — B.Tech CSBS &apos;26
-            </p>
+          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-6xl">
+            Arvik Bag
+            <span className="font-serif-display mt-1 block text-3xl font-normal italic text-[var(--accent)] sm:text-5xl">
+              Full-Stack &amp; Python Developer.
+            </span>
+          </h1>
 
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-              Computer Science and Business Systems undergraduate at{' '}
-              <span className="text-[var(--ink)]">Ganpat University</span>. Focused on Python
-              development, C++/DSA, relational databases, and building clean, practical software—from
-              Applicant Tracking Systems to trust-scoring engines.
-            </p>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
+            B.Tech CSBS undergraduate at <strong className="text-[var(--ink)]">Ganpat University</strong>{' '}
+            and former Full-Stack Developer Intern at{' '}
+            <strong className="text-[var(--ink)]">Kanishk Services</strong>. I build reliable
+            backend workflows, clean web interfaces, and algorithmic solutions.
+          </p>
 
-            {/* Clean Action Strip */}
-            <div className="font-mono-code mt-6 flex flex-wrap items-center gap-2.5 text-xs">
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-1.5 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-semibold text-[var(--bg)] transition-opacity hover:opacity-85"
-              >
-                <span>projects</span>
-                <ArrowDownRight className="h-3.5 w-3.5" />
-              </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+            >
+              <span>View Projects</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
 
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="inline-flex items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>resume.pdf</span>
-              </button>
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="studio-card studio-card-hover inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[var(--ink)]"
+            >
+              <Download className="h-4 w-4 text-[var(--accent)]" />
+              <span>Resume</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={handleDownloadVCard}
-                className="border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2 text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-              >
-                save.vcf
-              </button>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="studio-card studio-card-hover inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono-code text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{PROFILE.email}</span>
+                </>
+              )}
+            </button>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2 text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    <span className="text-[var(--accent)]">copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>{PROFILE.email}</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowShell((s) => !s)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 font-mono-code text-xs font-semibold transition-colors ${
+                showShell
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+              title="Toggle Interactive Terminal"
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              <span>CLI</span>
+            </button>
+          </div>
 
-            {/* Minimalist Embedded Interactive Shell */}
-            <div className="mt-8 border border-[var(--border)] bg-[var(--bg-elevated)]">
-              <div className="font-mono-code flex items-center justify-between border-b border-[var(--border)] px-3.5 py-2 text-[11px] text-[var(--ink-faint)]">
-                <span>arvik@dev: ~ (zsh — tab to autocomplete)</span>
+          {showShell && (
+            <div className="mt-5 overflow-hidden rounded-2xl border border-[#1f2937] bg-[#0d1117] font-mono-code text-xs text-slate-200 shadow-lg">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 text-[11px] text-slate-400">
+                <span>arvik@portfolio:~ (tab to autocomplete)</span>
                 <div className="flex gap-2">
-                  {['help', 'ls projects', 'cat experience.log', 'skills'].map((q) => (
+                  {['projects', 'experience', 'skills', 'awards'].map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => executeCommand(q)}
-                      className="hidden text-[10px] text-[var(--ink-muted)] hover:text-[var(--accent)] sm:inline"
+                      className="text-blue-400 hover:underline"
                     >
-                      [{q}]
+                      {q}
                     </button>
                   ))}
                 </div>
               </div>
-
-              <div className="font-mono-code space-y-2.5 p-3.5 text-xs">
+              <div className="space-y-2 p-4">
                 {shellHistory.map((entry, idx) => (
-                  <div key={`${entry.cmd}-${idx}`} className="space-y-1">
-                    <p className="text-[var(--ink-muted)]">
-                      <span className="text-[var(--accent)]">$</span> {entry.cmd}
-                    </p>
+                  <div key={`${entry.cmd}-${idx}`} className="space-y-0.5">
+                    <p className="text-emerald-400">$ {entry.cmd}</p>
                     {entry.out.map((line, i) => (
-                      <p key={i} className="pl-3 text-[var(--ink)]">
+                      <p key={i} className="pl-3 text-slate-300">
                         {line}
                       </p>
                     ))}
                   </div>
                 ))}
-
                 <form onSubmit={handleSubmit} className="flex items-center gap-2 pt-1">
-                  <span className="text-[var(--accent)]">$</span>
+                  <span className="text-emerald-400">$</span>
                   <input
+                    autoFocus
                     type="text"
                     value={cmdInput}
                     onChange={(e) => setCmdInput(e.target.value)}
                     onKeyDown={handleTabComplete}
-                    placeholder='type "help", "ls projects", or press Tab...'
-                    className="w-full bg-transparent text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none"
+                    placeholder='type "help" or press Tab...'
+                    className="w-full bg-transparent text-white placeholder:text-slate-500 focus:outline-none"
                   />
                 </form>
               </div>
             </div>
+          )}
+
+          {/* Clean 4-Metric Row */}
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {HERO_METRICS.map((m) => (
+              <div key={m.label} className="studio-card rounded-2xl p-4">
+                <p className="text-2xl font-extrabold tracking-tight text-[var(--accent)]">
+                  {m.val}
+                </p>
+                <p className="mt-1 text-xs font-bold text-[var(--ink)]">{m.label}</p>
+                <p className="text-[11px] text-[var(--ink-faint)]">{m.sub}</p>
+              </div>
+            ))}
           </div>
+        </motion.div>
 
-          {/* Right Column: Clean Grayscale-to-Color Architectural Portrait Frame */}
-          <div className="lg:col-span-4">
-            <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-3">
-              <div className="font-mono-code mb-2 flex items-center justify-between text-[10px] text-[var(--ink-faint)]">
-                <span>IMG_ARVIK.JPG</span>
-                <span>01 / 01</span>
+        {/* Right Full-Color Studio Portrait Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
+          className="lg:col-span-5"
+        >
+          <div className="studio-card overflow-hidden rounded-3xl p-4">
+            <div className="overflow-hidden rounded-2xl bg-[#f5f1ea]">
+              <img
+                src={PROFILE.avatarUrl}
+                alt={PROFILE.name}
+                className="aspect-[4/4.4] w-full object-cover object-top"
+              />
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 px-1">
+              <div>
+                <p className="text-sm font-bold text-[var(--ink)]">Ganpat University</p>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--ink-muted)]">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--accent-warm)]" />
+                  Gujarat / Kharagpur, India
+                </p>
               </div>
 
-              <div className="group relative overflow-hidden border border-[var(--border)] bg-[#f5f1ea]">
-                <img
-                  src={PROFILE.avatarUrl}
-                  alt={PROFILE.name}
-                  className="aspect-[4/4.6] w-full object-cover object-top grayscale transition-all duration-500 group-hover:grayscale-0"
-                />
-              </div>
-
-              <div className="font-mono-code mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-xs">
+              <div className="flex items-center gap-1.5">
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between py-2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  aria-label="GitHub"
                 >
-                  <span>github</span>
-                  <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                    @arvikbag <ExternalLink className="h-3 w-3" />
-                  </span>
+                  <Github className="h-4 w-4" />
                 </a>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between py-2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  aria-label="LinkedIn"
                 >
-                  <span>linkedin</span>
-                  <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                    /in/arvikbag <ExternalLink className="h-3 w-3" />
-                  </span>
+                  <Linkedin className="h-4 w-4" />
                 </a>
-                <div className="flex items-center justify-between py-2 text-[var(--ink-muted)]">
-                  <span>rank</span>
-                  <span className="text-[var(--accent)]">IIT KGP #8</span>
-                </div>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)] transition-colors hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)]"
+                  aria-label="Email"
+                >
+                  <Mail className="h-4 w-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleDownloadVCard}
+                  className="flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 font-mono-code text-[11px] font-medium text-[var(--ink)] hover:border-[var(--accent)]"
+                  title="Save Contact Card (.vcf)"
+                >
+                  <Contact className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>vCard</span>
+                </button>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

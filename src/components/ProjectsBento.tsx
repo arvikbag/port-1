@@ -1,48 +1,94 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, RotateCcw, Shuffle } from 'lucide-react';
-import { PROJECTS, ProjectItem } from '../data/portfolioData';
+import {
+  ArrowUpRight,
+  Building2,
+  Check,
+  Code,
+  Cpu,
+  Film,
+  GitBranch,
+  Github,
+  Maximize2,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Shuffle,
+} from 'lucide-react';
+import { PROFILE, PROJECTS, ProjectItem } from '../data/portfolioData';
 
 interface ProjectsBentoProps {
   onOpenProject: (project: ProjectItem) => void;
 }
 
-type LabTab = 'demo' | 'arch' | 'code';
+type CardTab = 'demo' | 'arch' | 'code';
 
 interface RepoItem {
   name: string;
   language: string | null;
   html_url: string;
   homepage: string | null;
+  description: string | null;
 }
 
 const FALLBACK_REPOS: RepoItem[] = [
-  { name: 'trustlens', language: 'JavaScript', html_url: 'https://github.com/arvikbag/trustlens', homepage: 'https://trustlens-lemon.vercel.app' },
-  { name: 'restaurant-management-pos', language: 'TypeScript', html_url: 'https://github.com/arvikbag/restaurant-management-pos', homepage: 'https://restaurantmanagement-sigma.vercel.app' },
-  { name: 'CINESAGE', language: 'HTML', html_url: 'https://github.com/arvikbag/CINESAGE', homepage: null },
-  { name: 'crimelensai', language: 'Python', html_url: 'https://github.com/arvikbag/crimelensai', homepage: null },
+  {
+    name: 'trustlens',
+    language: 'JavaScript',
+    html_url: 'https://github.com/arvikbag/trustlens',
+    homepage: 'https://trustlens-lemon.vercel.app',
+    description: 'Review trust and fake-review risk analysis engine.',
+  },
+  {
+    name: 'restaurant-management-pos',
+    language: 'TypeScript',
+    html_url: 'https://github.com/arvikbag/restaurant-management-pos',
+    homepage: 'https://restaurantmanagement-sigma.vercel.app',
+    description: 'Full-stack point-of-sale and order management system.',
+  },
+  {
+    name: 'CINESAGE',
+    language: 'HTML',
+    html_url: 'https://github.com/arvikbag/CINESAGE',
+    homepage: null,
+    description: 'Personalized movie recommender web application.',
+  },
+  {
+    name: 'crimelensai',
+    language: 'Python',
+    html_url: 'https://github.com/arvikbag/crimelensai',
+    homepage: null,
+    description: 'Data-driven analytical & AI exploration project.',
+  },
 ];
 
 const MOVIES = [
-  { name: 'Inception', genre: 'Sci-Fi', score: '8.8' },
-  { name: 'Interstellar', genre: 'Sci-Fi', score: '8.7' },
-  { name: 'The Dark Knight', genre: 'Thriller', score: '9.0' },
-  { name: 'Knives Out', genre: 'Mystery', score: '7.9' },
-  { name: '3 Idiots', genre: 'Drama', score: '8.4' },
+  { name: 'Inception', genre: 'Sci-Fi', tag: 'Mind-Bending', score: '8.8' },
+  { name: 'Interstellar', genre: 'Sci-Fi', tag: 'Emotional', score: '8.7' },
+  { name: 'The Dark Knight', genre: 'Thriller', tag: 'Intense', score: '9.0' },
+  { name: 'Knives Out', genre: 'Mystery', tag: 'Clever', score: '7.9' },
+  { name: '3 Idiots', genre: 'Drama', tag: 'Uplifting', score: '8.4' },
 ];
 
 const CODE_SNIPPETS: Record<ProjectItem['id'], string> = {
-  cinesage: `const filterMovies = (genre, list) =>
-  genre === "All" ? list : list.filter(m => m.genre === genre);`,
-  'atm-cpp': `bool Account::withdraw(double amt) {
-  if (amt <= 0 || amt > balance) return false;
-  balance -= amt;
-  return true;
+  cinesage: `function recommendMovies(genre, catalog) {
+  return catalog
+    .filter(m => genre === "All" || m.genre === genre)
+    .sort((a, b) => Number(b.score) - Number(a.score));
 }`,
+  'atm-cpp': `class Account {
+  double balance;
+public:
+  bool withdraw(double amt) {
+    if (amt <= 0 || amt > balance) return false;
+    balance -= amt;
+    return true;
+  }
+};`,
   trustlens: `function scoreReview(text) {
-  let s = 88;
-  if ((text.match(/!/g) || []).length >= 3) s -= 24;
-  if (/miracle|100%|guaranteed|buy now/i.test(text)) s -= 22;
-  return Math.max(8, Math.min(98, s));
+  let score = 88;
+  if ((text.match(/!/g) || []).length >= 3) score -= 24;
+  if (/miracle|100%|guaranteed|buy now/i.test(text)) score -= 20;
+  return Math.max(8, Math.min(98, score));
 }`,
 };
 
@@ -52,7 +98,7 @@ function InlineCineSage() {
   const visible = genre === 'All' ? MOVIES.slice(0, 3) : MOVIES.filter((m) => m.genre === genre);
 
   return (
-    <div className="space-y-3 font-mono-code text-xs">
+    <div className="rounded-2xl border border-[#1f2937] bg-[#0f172a] p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           {['All', 'Sci-Fi', 'Thriller', 'Mystery', 'Drama'].map((g) => (
@@ -63,37 +109,41 @@ function InlineCineSage() {
                 setGenre(g);
                 setPick(null);
               }}
-              className={`border px-2.5 py-1 text-[11px] ${
-                genre === g
-                  ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
-                  : 'border-[var(--border)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              className={`rounded-full px-2.5 py-0.5 font-mono-code text-[11px] font-medium transition-colors ${
+                genre === g ? 'bg-blue-600 text-white' : 'bg-white/10 text-slate-300 hover:bg-white/20'
               }`}
             >
               {g}
             </button>
           ))}
         </div>
+
         <button
           type="button"
           onClick={() => setPick(visible[Math.floor(Math.random() * visible.length)]?.name ?? null)}
-          className="inline-flex items-center gap-1 border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 font-mono-code text-[11px] text-amber-300 hover:bg-white/20"
         >
-          <Shuffle className="h-3 w-3" /> random
+          <Shuffle className="h-3 w-3" /> Surprise
         </button>
       </div>
 
-      <div className="divide-y divide-[var(--border)] border border-[var(--border)]">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {visible.map((m) => (
           <div
             key={m.name}
-            className={`flex items-center justify-between px-3 py-2 ${
-              pick === m.name ? 'bg-[var(--accent-dim)]' : 'bg-[var(--bg)]'
+            className={`rounded-xl border p-3 ${
+              pick === m.name
+                ? 'border-amber-400 bg-amber-500/15'
+                : 'border-white/10 bg-white/5'
             }`}
           >
-            <span className="text-[var(--ink)]">
-              {m.name} <span className="text-[var(--ink-faint)]">({m.genre})</span>
-            </span>
-            <span className="text-[var(--accent)]">{m.score}/10</span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">{m.name}</span>
+              <span className="font-mono-code text-[10px] text-amber-300">★ {m.score}</span>
+            </div>
+            <p className="mt-1 text-[10px] text-slate-400">
+              {m.genre} • {m.tag}
+            </p>
           </div>
         ))}
       </div>
@@ -104,18 +154,18 @@ function InlineCineSage() {
 function InlineAtm() {
   const [balance, setBalance] = useState(12500);
   const [unlocked, setUnlocked] = useState(true);
-  const [log, setLog] = useState('> [auth] pin 1234 verified');
+  const [log, setLog] = useState('> [auth] PIN 1234 verified');
 
   return (
-    <div className="space-y-3 font-mono-code text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+    <div className="rounded-2xl border border-[#1f2937] bg-[#0f172a] p-4 font-mono-code text-xs text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/30 px-3 py-2">
         <span>
-          balance: <strong className="text-[var(--accent)]">₹{balance.toLocaleString('en-IN')}</strong>
+          Balance: <strong className="text-emerald-400">₹{balance.toLocaleString('en-IN')}</strong>
         </span>
-        <span className="text-[var(--ink-muted)]">{log}</span>
+        <span className="text-[11px] text-slate-300">{log}</span>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {unlocked ? (
           <>
             <button
@@ -124,34 +174,34 @@ function InlineAtm() {
                 setBalance((b) => b + 1000);
                 setLog('> [deposit] +₹1,000');
               }}
-              className="border border-[var(--accent)] bg-[var(--accent-dim)] px-3 py-1 text-[11px] text-[var(--accent)]"
+              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-slate-950"
             >
-              + deposit ₹1,000
+              + Deposit ₹1,000
             </button>
             <button
               type="button"
               onClick={() => {
                 if (balance < 500) {
-                  setLog('> [err] insufficient funds');
+                  setLog('> [declined] Insufficient funds');
                   return;
                 }
                 setBalance((b) => b - 500);
                 setLog('> [withdraw] -₹500');
               }}
-              className="border border-[var(--border-strong)] px-3 py-1 text-[11px] text-[var(--ink)]"
+              className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20"
             >
-              - withdraw ₹500
+              - Withdraw ₹500
             </button>
             <button
               type="button"
               onClick={() => {
                 setBalance(12500);
                 setUnlocked(false);
-                setLog('> [lock] session reset');
+                setLog('> [lock] Session reset');
               }}
-              className="inline-flex items-center gap-1 border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)]"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] text-slate-300"
             >
-              <RotateCcw className="h-3 w-3" /> lock
+              <RotateCcw className="h-3 w-3" /> Lock
             </button>
           </>
         ) : (
@@ -159,11 +209,11 @@ function InlineAtm() {
             type="button"
             onClick={() => {
               setUnlocked(true);
-              setLog('> [auth] pin 1234 verified');
+              setLog('> [auth] PIN 1234 verified');
             }}
-            className="border border-[var(--accent)] bg-[var(--accent-dim)] px-3 py-1 text-[11px] text-[var(--accent)]"
+            className="rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white"
           >
-            unlock (pin 1234)
+            Unlock (PIN 1234)
           </button>
         )}
       </div>
@@ -184,237 +234,314 @@ function InlineTrustLens() {
   if (letters > 8 && upperRatio > 0.45) score -= 24;
   if (hasHype) score -= 20;
   const finalScore = text.trim() ? Math.max(8, Math.min(98, score)) : 0;
+  const radius = 26;
+  const circ = 2 * Math.PI * radius;
+  const dashOffset = circ - (finalScore / 100) * circ;
 
   return (
-    <div className="space-y-3 font-mono-code text-xs">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setText('Used this keyboard for three weeks of coding. Build quality is solid.')}
-          className="border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
-        >
-          sample: verified
-        </button>
-        <button
-          type="button"
-          onClick={() => setText('BEST PRODUCT EVER!!! 100% MIRACLE GUARANTEED BUY NOW!!!!')}
-          className="border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
-        >
-          sample: spam
-        </button>
+    <div className="rounded-2xl border border-[#1f2937] bg-[#0f172a] p-4 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono-code text-[11px] text-slate-300">Live Trust Scorer</span>
+        <div className="flex gap-1.5 font-mono-code text-[10px]">
+          <button
+            type="button"
+            onClick={() => setText('Used this keyboard for three weeks of coding. Build quality is solid.')}
+            className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-300"
+          >
+            Verified Sample
+          </button>
+          <button
+            type="button"
+            onClick={() => setText('BEST PRODUCT EVER!!! 100% MIRACLE GUARANTEED BUY NOW!!!!')}
+            className="rounded-full bg-orange-500/20 px-2.5 py-0.5 text-orange-300"
+          >
+            Spam Sample
+          </button>
+        </div>
       </div>
 
-      <input
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        className="w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-      />
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
+        <textarea
+          rows={2}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="w-full rounded-xl border border-white/15 bg-black/35 p-2.5 text-xs text-white focus:border-blue-400 focus:outline-none sm:col-span-8"
+        />
+        <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3 sm:col-span-4">
+          <svg width="62" height="62" viewBox="0 0 62 62" className="shrink-0">
+            <circle cx="31" cy="31" r={radius} stroke="rgba(255,255,255,0.12)" strokeWidth="5" fill="none" />
+            <circle
+              cx="31"
+              cy="31"
+              r={radius}
+              stroke={finalScore >= 70 ? '#34d399' : '#fb923c'}
+              strokeWidth="5"
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={circ}
+              strokeDashoffset={dashOffset}
+              style={{ transform: 'rotate(-90deg)', transformOrigin: '31px 31px', transition: 'stroke-dashoffset 0.35s ease' }}
+            />
+            <text x="31" y="35" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+              {finalScore}
+            </text>
+          </svg>
+          <div>
+            <p className="font-mono-code text-[10px] text-slate-400">SCORE</p>
+            <p className="text-xs font-bold">{finalScore >= 70 ? 'High Trust' : 'Risk Flagged'}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-        <span>
-          trust_score:{' '}
-          <strong className={finalScore >= 70 ? 'text-[var(--accent)]' : 'text-rose-400'}>
-            {finalScore}/100
-          </strong>
-        </span>
-        <span className="text-[11px] text-[var(--ink-faint)]">
-          !:{exclamations} | caps:{Math.round(upperRatio * 100)}% | hype:{hasHype ? 'true' : 'false'}
-        </span>
+function ProjectCard({
+  project,
+  wide,
+  onOpenProject,
+}: {
+  project: ProjectItem;
+  wide: boolean;
+  onOpenProject: (p: ProjectItem) => void;
+}) {
+  const [tab, setTab] = useState<CardTab>('demo');
+
+  const icon =
+    project.id === 'cinesage' ? (
+      <Film className="h-5 w-5" />
+    ) : project.id === 'atm-cpp' ? (
+      <Building2 className="h-5 w-5" />
+    ) : (
+      <ShieldCheck className="h-5 w-5" />
+    );
+
+  return (
+    <div className="studio-card studio-card-hover flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              {icon}
+            </span>
+            <div>
+              <span className="font-mono-code text-[11px] font-semibold text-[var(--accent-warm)]">
+                {project.category} • {project.year}
+              </span>
+              <h3 className="text-lg font-bold text-[var(--ink)] sm:text-xl">{project.title}</h3>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              aria-label="GitHub Repo"
+            >
+              <Github className="h-4 w-4" />
+            </a>
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-[var(--accent)] px-3 text-xs font-semibold text-white"
+              >
+                Live <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenProject(project)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--ink)] hover:border-[var(--accent)]"
+              title="Expand Details"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">{project.description}</p>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1 font-mono-code text-[11px]">
+            {[
+              { id: 'demo' as const, label: 'Preview', icon: Play },
+              { id: 'arch' as const, label: 'Architecture', icon: Cpu },
+              { id: 'code' as const, label: 'Code', icon: Code },
+            ].map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold transition-colors ${
+                    tab === t.id
+                      ? 'bg-[var(--ink)] text-[var(--bg)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <Icon className="h-3 w-3" />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {project.tech.map((t) => (
+              <span
+                key={t}
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono-code text-[11px] font-medium text-[var(--ink-muted)]"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          {tab === 'demo' && (
+            <>
+              {project.id === 'cinesage' && <InlineCineSage />}
+              {project.id === 'atm-cpp' && <InlineAtm />}
+              {project.id === 'trustlens' && <InlineTrustLens />}
+            </>
+          )}
+
+          {tab === 'arch' && (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+              <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                {project.architectureNote}
+              </p>
+              <div className={`mt-3 grid gap-2 ${wide ? 'sm:grid-cols-3' : 'grid-cols-1'}`}>
+                {project.features.map((f) => (
+                  <div
+                    key={f}
+                    className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                    <span>{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'code' && (
+            <pre className="overflow-x-auto rounded-2xl border border-[#1f2937] bg-[#0d1117] p-4 font-mono-code text-xs leading-relaxed text-slate-200">
+              <code>{CODE_SNIPPETS[project.id]}</code>
+            </pre>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 export function ProjectsBento({ onOpenProject }: ProjectsBentoProps) {
-  const [openId, setOpenId] = useState<ProjectItem['id']>('trustlens');
-  const [tab, setTab] = useState<LabTab>('demo');
   const [repos, setRepos] = useState<RepoItem[]>(FALLBACK_REPOS);
 
   useEffect(() => {
-    let mounted = true;
+    let active = true;
     fetch('https://api.github.com/users/arvikbag/repos?sort=updated&per_page=6')
       .then((r) => (r.ok ? r.json() : null))
       .then((data: RepoItem[] | null) => {
-        if (!mounted || !Array.isArray(data)) return;
+        if (!active || !Array.isArray(data)) return;
         const clean = data.filter((x) => !x.name.endsWith('.github.io')).slice(0, 4);
         if (clean.length > 0) setRepos(clean);
       })
       .catch(() => {});
     return () => {
-      mounted = false;
+      active = false;
     };
   }, []);
 
   return (
-    <section id="projects" className="border-b border-[var(--border)] py-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section id="projects" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+            Selected Work
+          </p>
+          <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            Featured{' '}
+            <span className="font-serif-display font-normal italic text-[var(--accent-warm)]">
+              Projects
+            </span>
+          </h2>
+        </div>
+
+        <a
+          href={PROFILE.github}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
+        >
+          View all on GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {PROJECTS.map((project, idx) => {
+          const wide = idx === 2;
+          return (
+            <div key={project.id} className={wide ? 'lg:col-span-12' : 'lg:col-span-6'}>
+              <ProjectCard project={project} wide={wide} onOpenProject={onOpenProject} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Clean Public GitHub Repos Strip */}
+      <div className="studio-card mt-8 rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-          <div>
-            <span className="font-mono-code text-xs text-[var(--accent)]">02 // selected work</span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink)]">
-              Projects &amp; Interactive Labs
-            </h2>
-          </div>
-          <span className="font-mono-code text-xs text-[var(--ink-faint)]">
-            click any row to inspect demo / code
-          </span>
+          <h3 className="text-sm font-bold text-[var(--ink)]">Recent GitHub Repositories</h3>
+          <span className="font-mono-code text-[11px] text-[var(--ink-faint)]">@arvikbag</span>
         </div>
-
-        {/* Accordion Project Index */}
-        <div className="mt-6 divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--bg-elevated)]">
-          {PROJECTS.map((project) => {
-            const isOpen = openId === project.id;
-            return (
-              <div key={project.id}>
-                <div
-                  onClick={() => setOpenId(project.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setOpenId(project.id);
-                    }
-                  }}
-                  className="flex flex-wrap items-center justify-between gap-4 p-4 transition-colors hover:bg-[var(--bg-hover)] sm:p-5"
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-mono-code text-xs text-[var(--accent)]">
-                      {project.number}
-                    </span>
-                    <div>
-                      <h3 className="text-base font-bold text-[var(--ink)]">{project.title}</h3>
-                      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                        {project.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="font-mono-code flex items-center gap-3 text-xs">
-                    <span className="hidden text-[var(--ink-faint)] sm:inline">
-                      [{project.tech.join(', ')}]
-                    </span>
-                    <span className="text-[var(--accent)]">{isOpen ? '[-]' : '[+]'}</span>
-                  </div>
-                </div>
-
-                {isOpen && (
-                  <div className="border-t border-[var(--border)] bg-[var(--bg)]/60 p-4 sm:p-5">
-                    <div className="font-mono-code mb-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex border border-[var(--border)] bg-[var(--bg-elevated)] text-xs">
-                        {(['demo', 'arch', 'code'] as LabTab[]).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => setTab(t)}
-                            className={`px-3 py-1 ${
-                              tab === t
-                                ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                            }`}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center gap-3 text-xs">
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                        >
-                          github <ExternalLink className="h-3 w-3" />
-                        </a>
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
-                          >
-                            live <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => onOpenProject(project)}
-                          className="border border-[var(--border)] px-2.5 py-0.5 text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                        >
-                          modal
-                        </button>
-                      </div>
-                    </div>
-
-                    {tab === 'demo' && (
-                      <>
-                        {project.id === 'cinesage' && <InlineCineSage />}
-                        {project.id === 'atm-cpp' && <InlineAtm />}
-                        {project.id === 'trustlens' && <InlineTrustLens />}
-                      </>
-                    )}
-
-                    {tab === 'arch' && (
-                      <div className="font-mono-code space-y-2 border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-xs text-[var(--ink-muted)]">
-                        <p className="text-[var(--ink)]">{project.architectureNote}</p>
-                        <ul className="space-y-1 pt-1">
-                          {project.features.map((f) => (
-                            <li key={f}>
-                              <span className="text-[var(--accent)]">+</span> {f}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {tab === 'code' && (
-                      <pre className="overflow-x-auto border border-[var(--border)] bg-[var(--bg-elevated)] p-4 font-mono-code text-xs text-[var(--ink)]">
-                        <code>{CODE_SNIPPETS[project.id]}</code>
-                      </pre>
-                    )}
-                  </div>
-                )}
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {repos.map((r) => (
+            <div
+              key={r.name}
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+            >
+              <div>
+                <p className="flex items-center gap-1.5 font-mono-code text-xs font-bold text-[var(--ink)]">
+                  <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span className="truncate">{r.name}</span>
+                </p>
+                <p className="mt-1.5 line-clamp-2 text-xs text-[var(--ink-muted)]">
+                  {r.description || 'Software project by Arvik Bag.'}
+                </p>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Compact Live GitHub Repo Table */}
-        <div className="mt-8 border border-[var(--border)] bg-[var(--bg-elevated)]">
-          <div className="font-mono-code flex items-center justify-between border-b border-[var(--border)] px-4 py-2 text-[11px] text-[var(--ink-muted)]">
-            <span>github.com/arvikbag — public repositories</span>
-            <span className="text-[var(--accent)]">api synced</span>
-          </div>
-          <div className="divide-y divide-[var(--border)] font-mono-code text-xs">
-            {repos.map((r) => (
-              <div key={r.name} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                <span className="font-semibold text-[var(--ink)]">{r.name}</span>
-                <div className="flex items-center gap-4 text-[11px]">
-                  <span className="text-[var(--ink-faint)]">{r.language || 'Code'}</span>
+              <div className="mt-3 flex items-center justify-between pt-2 font-mono-code text-[11px]">
+                <span className="text-[var(--ink-faint)]">{r.language || 'Code'}</span>
+                <div className="flex gap-2">
                   {r.homepage && (
                     <a
                       href={r.homepage}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[var(--accent)] hover:underline"
+                      className="font-semibold text-[var(--accent-warm)] hover:underline"
                     >
-                      demo ↗
+                      Live
                     </a>
                   )}
                   <a
                     href={r.html_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    className="font-semibold text-[var(--accent)] hover:underline"
                   >
-                    src ↗
+                    Repo ↗
                   </a>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

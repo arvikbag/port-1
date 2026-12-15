@@ -11,13 +11,12 @@ import { ProjectSandboxModal } from './components/ProjectSandboxModal';
 import { ResumeModal } from './components/ResumeModal';
 import { CustomCursor } from './components/CustomCursor';
 import { IntroLoader } from './components/IntroLoader';
-import { TmuxBar } from './components/TmuxBar';
 import { ToastBanner } from './components/ToastBanner';
 import { ProjectItem } from './data/portfolioData';
 
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return localStorage.getItem('arvik-theme') === 'light' ? 'light' : 'dark';
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return localStorage.getItem('arvik-theme') === 'dark' ? 'dark' : 'light';
   });
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -40,8 +39,8 @@ export function App() {
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      notify(`theme: ${next}`);
+      const next = prev === 'light' ? 'dark' : 'light';
+      notify(`Switched to ${next} mode`);
       return next;
     });
   }, [notify]);
@@ -49,9 +48,7 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const isTyping = Boolean(
-        target?.closest('input, textarea, [contenteditable="true"]')
-      );
+      const isTyping = Boolean(target?.closest('input, textarea, [contenteditable="true"]'));
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -60,9 +57,7 @@ export function App() {
       }
 
       if (isTyping || paletteOpen || keymapOpen || resumeOpen || activeProject) {
-        if (e.key === 'Escape') {
-          setKeymapOpen(false);
-        }
+        if (e.key === 'Escape') setKeymapOpen(false);
         return;
       }
 
@@ -75,9 +70,9 @@ export function App() {
       } else if (e.key === 't') {
         toggleTheme();
       } else if (e.key === 'j') {
-        window.scrollBy({ top: 220, behavior: 'smooth' });
+        window.scrollBy({ top: 240, behavior: 'smooth' });
       } else if (e.key === 'k') {
-        window.scrollBy({ top: -220, behavior: 'smooth' });
+        window.scrollBy({ top: -240, behavior: 'smooth' });
       } else if (e.key === 'g') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (e.key === 'G') {
@@ -90,7 +85,7 @@ export function App() {
   }, [paletteOpen, keymapOpen, resumeOpen, activeProject, toggleTheme]);
 
   return (
-    <div className="min-h-screen pb-8">
+    <div className="min-h-screen">
       <CustomCursor />
       <ToastBanner message={toast} />
 
@@ -110,11 +105,6 @@ export function App() {
         <DsaPlayground />
         <ContactFooter onNotify={notify} />
       </main>
-
-      <TmuxBar
-        onOpenShortcuts={() => setKeymapOpen(true)}
-        onOpenPalette={() => setPaletteOpen(true)}
-      />
 
       <ProjectSandboxModal
         project={activeProject}

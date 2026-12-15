@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Phone, Send } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void }) {
@@ -11,7 +11,7 @@ export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void })
     try {
       await navigator.clipboard.writeText(val);
       setCopied(key);
-      onNotify(`copied ${val}`);
+      onNotify(`Copied ${val}`);
       setTimeout(() => setCopied(null), 1800);
     } catch {
       // ignore
@@ -21,131 +21,176 @@ export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void })
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent(`Portfolio Inquiry — ${name.trim() || 'Hello'}`);
-    const mailBody = encodeURIComponent(body.trim() || 'Hi Arvik, saw your portfolio!');
+    const mailBody = encodeURIComponent(body.trim() || 'Hi Arvik, I checked out your portfolio!');
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${mailBody}`;
   };
 
   return (
     <>
-      <section id="contact" className="py-14 pb-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="border-b border-[var(--border)] pb-3">
-            <span className="font-mono-code text-xs text-[var(--accent)]">05 // contact</span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink)]">
-              Get In Touch
-            </h2>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-                Open to software development internships, full-stack / Python roles, and
-                engineering collaborations. Direct channels below:
+      <section id="contact" className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6">
+        <div className="studio-card rounded-3xl p-6 sm:p-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+                Contact
+              </p>
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+                Let&apos;s build something{' '}
+                <span className="font-serif-display font-normal italic text-[var(--accent-warm)]">
+                  great together.
+                </span>
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)]">
+                I&apos;m open to software development internships, full-stack / Python roles, and
+                collaborations. Reach out via email, phone, or social links.
               </p>
 
-              <div className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--bg-elevated)] font-mono-code text-xs">
-                <div className="flex items-center justify-between p-3.5">
-                  <span className="text-[var(--ink-faint)]">email</span>
-                  <div className="flex items-center gap-3">
-                    <a href={`mailto:${PROFILE.email}`} className="text-[var(--ink)] hover:underline">
-                      {PROFILE.email}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy('email', PROFILE.email)}
-                      className="text-[var(--ink-muted)] hover:text-[var(--accent)]"
-                      aria-label="Copy Email"
-                    >
-                      {copied === 'email' ? (
-                        <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                  <a href={`mailto:${PROFILE.email}`} className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[var(--ink-faint)]">Email</p>
+                      <p className="truncate text-xs font-bold text-[var(--ink)]">{PROFILE.email}</p>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('email', PROFILE.email)}
+                    className="ml-2 rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                    aria-label="Copy Email"
+                  >
+                    {copied === 'email' ? (
+                      <Check className="h-4 w-4 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
 
-                <div className="flex items-center justify-between p-3.5">
-                  <span className="text-[var(--ink-faint)]">phone</span>
-                  <div className="flex items-center gap-3">
-                    <a href={PROFILE.phoneHref} className="text-[var(--ink)] hover:underline">
-                      {PROFILE.phone}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy('phone', PROFILE.phone)}
-                      className="text-[var(--ink-muted)] hover:text-[var(--accent)]"
-                      aria-label="Copy Phone"
-                    >
-                      {copied === 'phone' ? (
-                        <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
+                <div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                  <a href={PROFILE.phoneHref} className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-warm-soft)] text-[var(--accent-warm)]">
+                      <Phone className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[var(--ink-faint)]">Phone</p>
+                      <p className="truncate text-xs font-bold text-[var(--ink)]">{PROFILE.phone}</p>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('phone', PROFILE.phone)}
+                    className="ml-2 rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                    aria-label="Copy Phone"
+                  >
+                    {copied === 'phone' ? (
+                      <Check className="h-4 w-4 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
 
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-hover)]"
+                  className="studio-card-hover flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
                 >
-                  <span className="text-[var(--ink-faint)]">github</span>
-                  <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                    github.com/arvikbag <ExternalLink className="h-3 w-3" />
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--ink)]">
+                      <Github className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-semibold text-[var(--ink-faint)]">GitHub</p>
+                      <p className="text-xs font-bold text-[var(--ink)]">github.com/arvikbag</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--ink-faint)]" />
                 </a>
 
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-hover)]"
+                  className="studio-card-hover flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
                 >
-                  <span className="text-[var(--ink-faint)]">linkedin</span>
-                  <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                    linkedin.com/in/arvikbag <ExternalLink className="h-3 w-3" />
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <Linkedin className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-semibold text-[var(--ink-faint)]">LinkedIn</p>
+                      <p className="text-xs font-bold text-[var(--ink)]">linkedin.com/in/arvikbag</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--ink-faint)]" />
                 </a>
               </div>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col justify-between border border-[var(--border)] bg-[var(--bg-elevated)] p-4 lg:col-span-5"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-5 lg:col-span-5"
             >
-              <div className="space-y-3">
-                <p className="font-mono-code text-xs font-semibold text-[var(--ink)]">
-                  send_note.sh
+              <div>
+                <h3 className="text-base font-bold text-[var(--ink)]">Send a Quick Note</h3>
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  Compose a direct message to my inbox.
                 </p>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="your name"
-                  className="font-mono-code w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--accent)] focus:outline-none"
-                />
-                <textarea
-                  rows={4}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="message..."
-                  className="font-mono-code w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--accent)] focus:outline-none"
-                />
+
+                <div className="mt-4 space-y-3">
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                  <textarea
+                    rows={4}
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder="Hey Arvik, let's connect..."
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
-                className="font-mono-code mt-3 w-full border border-[var(--ink)] bg-[var(--ink)] py-2 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-85"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
-                open_mail_client()
+                <Send className="h-4 w-4" />
+                Send Email
               </button>
             </form>
           </div>
         </div>
       </section>
+
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)] py-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-sm italic text-[var(--bg)]">
+              ab
+            </span>
+            <span className="text-sm font-bold text-[var(--ink)]">{PROFILE.name}</span>
+          </div>
+
+          <p className="text-xs text-[var(--ink-muted)]">
+            &copy; {new Date().getFullYear()} Arvik Bag • arvikbag.me
+          </p>
+
+          <p className="font-mono-code text-[11px] text-[var(--ink-faint)]">
+            Press <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">/</kbd> or{' '}
+            <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">?</kbd>
+          </p>
+        </div>
+      </footer>
     </>
   );
 }

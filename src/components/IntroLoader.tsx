@@ -1,62 +1,96 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 interface IntroLoaderProps {
   onComplete: () => void;
 }
 
-const BOOT_LINES = [
-  { ts: '0.000', tag: 'boot', msg: 'arvik_bag.portfolio (react-19 + ts)' },
-  { ts: '0.148', tag: 'init', msg: 'mounting /home/arvik/projects/{cinesage,atm_cpp,trustlens}' },
-  { ts: '0.312', tag: 'sync', msg: 'loading intern_log: kanishk_services (ats_dev) ... ok' },
-  { ts: '0.490', tag: 'ready', msg: 'session active — press ? for vim/keyboard shortcuts' },
-];
-
 export function IntroLoader({ onComplete }: IntroLoaderProps) {
-  const [visibleLines, setVisibleLines] = useState(1);
-  const [fading, setFading] = useState(false);
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setVisibleLines(2), 160);
-    const t2 = setTimeout(() => setVisibleLines(3), 340);
-    const t3 = setTimeout(() => setVisibleLines(4), 540);
-    const t4 = setTimeout(() => setFading(true), 860);
-    const t5 = setTimeout(() => onComplete(), 1120);
-
+    const t1 = setTimeout(() => setExiting(true), 1250);
+    const t2 = setTimeout(() => onComplete(), 1700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
-      clearTimeout(t5);
     };
   }, [onComplete]);
 
   return (
-    <div
-      onClick={onComplete}
-      className={`fixed inset-0 z-[60] flex cursor-pointer items-center justify-center bg-[#09090b] px-6 transition-opacity duration-250 ${
-        fading ? 'opacity-0' : 'opacity-100'
-      }`}
+    <motion.div
+      initial={{ opacity: 1 }}
+      animate={{ opacity: exiting ? 0 : 1, y: exiting ? -16 : 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#0f172a] px-6 text-white"
     >
-      <div className="w-full max-w-xl border border-[#27272a] bg-[#111114] p-5 font-mono-code text-xs">
-        <div className="mb-3 flex items-center justify-between border-b border-[#27272a] pb-2 text-[11px] text-[#71717a]">
-          <span>init@arvikbag:~</span>
-          <span>click anywhere to skip</span>
-        </div>
+      {/* Abstract Morphing Geometric Composition */}
+      <div className="relative flex h-28 w-28 items-center justify-center">
+        {/* Rotating Rounded Architectural Square */}
+        <motion.div
+          initial={{ rotate: 0, scale: 0.75, opacity: 0 }}
+          animate={{ rotate: [0, 45, 90], scale: [0.75, 1.04, 1], opacity: 1 }}
+          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute h-20 w-20 rounded-2xl border border-white/25"
+        />
 
-        <div className="space-y-1.5">
-          {BOOT_LINES.slice(0, visibleLines).map((line) => (
-            <div key={line.ts} className="flex flex-wrap items-baseline gap-2">
-              <span className="text-[#71717a]">[{line.ts}]</span>
-              <span className="text-[#22c55e]">{line.tag}:</span>
-              <span className="text-[#e4e4e7]">{line.msg}</span>
-            </div>
-          ))}
-          <div className="pt-1 text-[#22c55e]">
-            <span className="inline-block h-3.5 w-2 animate-pulse bg-[#22c55e]" />
-          </div>
-        </div>
+        {/* Counter-Rotating Inner Diamond / Circle Morph */}
+        <motion.div
+          initial={{ rotate: 45, borderRadius: '18%', scale: 0.65 }}
+          animate={{ rotate: 0, borderRadius: '50%', scale: 1 }}
+          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute h-14 w-14 border-2 border-[#3b82f6]"
+        />
+
+        {/* Orbiting Warm Coral Accent Dot */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+          className="absolute h-24 w-24"
+        >
+          <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#ea580c]" />
+        </motion.div>
+
+        {/* Center Monogram */}
+        <motion.span
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="font-serif-display text-2xl italic tracking-wide text-white"
+        >
+          ab
+        </motion.span>
       </div>
-    </div>
+
+      {/* Masked Editorial Name Reveal */}
+      <div className="mt-6 overflow-hidden">
+        <motion.p
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="text-xl font-semibold tracking-tight text-white sm:text-2xl"
+        >
+          Arvik <span className="font-serif-display font-normal italic text-[#fb923c]">Bag</span>
+        </motion.p>
+      </div>
+
+      {/* Minimal Progress Bar */}
+      <div className="mt-4 h-[2px] w-36 overflow-hidden rounded-full bg-white/15">
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full origin-left bg-gradient-to-r from-[#3b82f6] to-[#ea580c]"
+        />
+      </div>
+
+      <button
+        type="button"
+        onClick={onComplete}
+        className="font-mono-code mt-6 text-[11px] text-slate-400 transition-colors hover:text-white"
+      >
+        skip →
+      </button>
+    </motion.div>
   );
 }

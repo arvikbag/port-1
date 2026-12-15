@@ -88,33 +88,6 @@ export const STATS = [
   { value: '4th', label: 'Year B.Tech', detail: 'CS & Business Systems' },
 ];
 
-export const FOCUS_PILLARS = [
-  {
-    id: 'backend',
-    label: 'Backend & Python',
-    title: 'Clean Logic & Scalable Architecture',
-    summary:
-      'Building reliable backend workflows in Python and structured C++ systems with a strong emphasis on modularity, predictable state, and MySQL data modeling.',
-    tags: ['Python', 'MySQL', 'ATS Workflows', 'Problem Solving'],
-  },
-  {
-    id: 'algorithms',
-    label: 'DSA & CS Core',
-    title: 'Fundamentals First',
-    summary:
-      'Grounded in Data Structures & Algorithms, Object-Oriented Programming, DBMS, Operating Systems, and Computer Networks to write time- and memory-conscious code.',
-    tags: ['DSA', 'C / C++', 'OOP', 'DBMS & Networks'],
-  },
-  {
-    id: 'ui',
-    label: 'Frontend Craft',
-    title: 'Thoughtful User Experiences',
-    summary:
-      'Translating complex data and recommendation flows into responsive, fast, and intuitive interfaces using modern HTML, CSS, JavaScript, and React.',
-    tags: ['HTML / CSS', 'JavaScript', 'Responsive UI', 'Interactive Flows'],
-  },
-];
-
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'languages',

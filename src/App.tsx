@@ -2,35 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroBento } from './components/HeroBento';
 import { AboutSkillsBento } from './components/AboutSkillsBento';
-import { DsaPlayground } from './components/DsaPlayground';
 import { ProjectsBento } from './components/ProjectsBento';
-import { GithubPulse } from './components/GithubPulse';
-import { ProjectSandboxModal } from './components/ProjectSandboxModal';
-import { EducationAchievementsBento } from './components/EducationAchievementsBento';
+import { DsaPlayground } from './components/DsaPlayground';
 import { ContactFooter } from './components/ContactFooter';
 import { CommandPalette } from './components/CommandPalette';
-import { AuraTheme, FloatingDock } from './components/FloatingDock';
+import { KeymapModal } from './components/KeymapModal';
+import { ProjectSandboxModal } from './components/ProjectSandboxModal';
 import { ResumeModal } from './components/ResumeModal';
 import { CustomCursor } from './components/CustomCursor';
 import { IntroLoader } from './components/IntroLoader';
+import { TmuxBar } from './components/TmuxBar';
 import { ToastBanner } from './components/ToastBanner';
 import { ProjectItem } from './data/portfolioData';
 
-const AURA_NAMES: Record<AuraTheme, string> = {
-  cobalt: 'Cobalt Cyan',
-  emerald: 'Emerald Matrix',
-  amber: 'Solar Amber',
-  violet: 'Cyber Violet',
-};
-
 export function App() {
-  const [heroMode, setHeroMode] = useState<'visual' | 'terminal'>('visual');
-  const [aura, setAura] = useState<AuraTheme>(() => {
-    const saved = localStorage.getItem('arvik-aura');
-    return saved === 'emerald' || saved === 'amber' || saved === 'violet' ? saved : 'cobalt';
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    return localStorage.getItem('arvik-theme') === 'light' ? 'light' : 'dark';
   });
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [keymapOpen, setKeymapOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [booting, setBooting] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -39,67 +30,90 @@ export function App() {
   const notify = useCallback((msg: string) => {
     setToast(msg);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2000);
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-aura', aura);
-    localStorage.setItem('arvik-aura', aura);
-  }, [aura]);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('arvik-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      notify(`theme: ${next}`);
+      return next;
+    });
+  }, [notify]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping = Boolean(
+        target?.closest('input, textarea, [contenteditable="true"]')
+      );
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        setPaletteOpen((p) => !p);
+        return;
+      }
+
+      if (isTyping || paletteOpen || keymapOpen || resumeOpen || activeProject) {
+        if (e.key === 'Escape') {
+          setKeymapOpen(false);
+        }
+        return;
+      }
+
+      if (e.key === '/') {
+        e.preventDefault();
+        setPaletteOpen(true);
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setKeymapOpen((p) => !p);
+      } else if (e.key === 't') {
+        toggleTheme();
+      } else if (e.key === 'j') {
+        window.scrollBy({ top: 220, behavior: 'smooth' });
+      } else if (e.key === 'k') {
+        window.scrollBy({ top: -220, behavior: 'smooth' });
+      } else if (e.key === 'g') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (e.key === 'G') {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  const handleChangeAura = (nextAura: AuraTheme) => {
-    setAura(nextAura);
-    notify(`Aura theme: ${AURA_NAMES[nextAura]}`);
-  };
+  }, [paletteOpen, keymapOpen, resumeOpen, activeProject, toggleTheme]);
 
   return (
-    <div className="relative min-h-screen pb-16">
+    <div className="min-h-screen pb-8">
       <CustomCursor />
       <ToastBanner message={toast} />
-
-      <div className="spatial-backdrop" aria-hidden="true" />
-      <div className="spatial-grid" aria-hidden="true" />
-      <div className="spatial-grain" aria-hidden="true" />
 
       {booting && <IntroLoader onComplete={() => setBooting(false)} />}
 
       <Navbar
-        heroMode={heroMode}
-        onChangeHeroMode={setHeroMode}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenCommandPalette={() => setPaletteOpen(true)}
         onOpenResume={() => setResumeOpen(true)}
       />
 
       <main>
-        <HeroBento
-          mode={heroMode}
-          onChangeMode={setHeroMode}
-          onOpenResume={() => setResumeOpen(true)}
-          onNotify={notify}
-        />
+        <HeroBento onOpenResume={() => setResumeOpen(true)} onNotify={notify} />
         <AboutSkillsBento />
-        <DsaPlayground />
         <ProjectsBento onOpenProject={setActiveProject} />
-        <GithubPulse />
-        <EducationAchievementsBento />
+        <DsaPlayground />
         <ContactFooter onNotify={notify} />
       </main>
 
-      <FloatingDock
-        aura={aura}
-        onChangeAura={handleChangeAura}
-        onOpenResume={() => setResumeOpen(true)}
+      <TmuxBar
+        onOpenShortcuts={() => setKeymapOpen(true)}
+        onOpenPalette={() => setPaletteOpen(true)}
       />
 
       <ProjectSandboxModal
@@ -109,13 +123,16 @@ export function App() {
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
 
+      <KeymapModal open={keymapOpen} onClose={() => setKeymapOpen(false)} />
+
       <CommandPalette
         open={paletteOpen}
-        heroMode={heroMode}
+        theme={theme}
         onClose={() => setPaletteOpen(false)}
-        onChangeHeroMode={setHeroMode}
+        onToggleTheme={toggleTheme}
         onOpenProject={setActiveProject}
-        onReplayIntro={() => setBooting(true)}
+        onOpenResume={() => setResumeOpen(true)}
+        onReplayBoot={() => setBooting(true)}
       />
     </div>
   );

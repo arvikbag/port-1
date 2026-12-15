@@ -1,32 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Copy, Eye, FileText, Play, Search, Terminal, X } from 'lucide-react';
 import { PROFILE, PROJECTS, ProjectItem } from '../data/portfolioData';
 
 interface CommandPaletteProps {
   open: boolean;
-  heroMode: 'visual' | 'terminal';
+  theme: 'dark' | 'light';
   onClose: () => void;
-  onChangeHeroMode: (mode: 'visual' | 'terminal') => void;
+  onToggleTheme: () => void;
   onOpenProject: (project: ProjectItem) => void;
-  onReplayIntro: () => void;
-}
-
-interface CommandAction {
-  id: string;
-  label: string;
-  group: string;
-  icon: 'nav' | 'project' | 'copy' | 'file' | 'mode';
-  run: () => void;
+  onOpenResume: () => void;
+  onReplayBoot: () => void;
 }
 
 export function CommandPalette({
   open,
-  heroMode,
+  theme,
   onClose,
-  onChangeHeroMode,
+  onToggleTheme,
   onOpenProject,
-  onReplayIntro,
+  onOpenResume,
+  onReplayBoot,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
 
@@ -35,172 +27,117 @@ export function CommandPalette({
       setQuery('');
       return;
     }
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const actions = useMemo<CommandAction[]>(() => {
+  const commands = useMemo(() => {
     const jump = (id: string) => {
       onClose();
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    const projectActions: CommandAction[] = PROJECTS.map((p) => ({
-      id: `proj-${p.id}`,
-      label: `Open Interactive Case Study: ${p.title}`,
-      group: 'Projects',
-      icon: 'project',
-      run: () => {
-        onClose();
-        onOpenProject(p);
-      },
-    }));
-
     return [
-      {
-        id: 'toggle-cli',
-        label:
-          heroMode === 'visual'
-            ? 'Switch Hero to Interactive CLI Terminal'
-            : 'Switch Hero back to Visual Mode',
-        group: 'Mode',
-        icon: 'mode',
+      { id: 'home', label: 'goto #home', run: () => jump('home') },
+      { id: 'about', label: 'goto #about (experience & education)', run: () => jump('about') },
+      { id: 'projects', label: 'goto #projects', run: () => jump('projects') },
+      { id: 'dsa', label: 'goto #dsa-lab (memory debugger)', run: () => jump('dsa-lab') },
+      { id: 'skills', label: 'goto #skills', run: () => jump('skills') },
+      { id: 'contact', label: 'goto #contact', run: () => jump('contact') },
+      ...PROJECTS.map((p) => ({
+        id: p.id,
+        label: `open sandbox: ${p.title}`,
         run: () => {
-          onChangeHeroMode(heroMode === 'visual' ? 'terminal' : 'visual');
           onClose();
-          document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' });
+          onOpenProject(p);
+        },
+      })),
+      {
+        id: 'theme',
+        label: `theme: switch to ${theme === 'dark' ? 'light' : 'dark'}`,
+        run: () => {
+          onToggleTheme();
+          onClose();
         },
       },
       {
-        id: 'replay-intro',
-        label: 'Replay Name Intro Animation',
-        group: 'Mode',
-        icon: 'mode',
+        id: 'resume',
+        label: 'open resume.pdf',
         run: () => {
           onClose();
-          onReplayIntro();
+          onOpenResume();
         },
       },
-      ...projectActions,
-      { id: 'nav-about', label: 'Jump to Ask Arvik & Brief', group: 'Navigate', icon: 'nav', run: () => jump('about') },
-      { id: 'nav-skills', label: 'Jump to Orbital Skills Constellation', group: 'Navigate', icon: 'nav', run: () => jump('skills') },
-      { id: 'nav-projects', label: 'Jump to Featured Projects', group: 'Navigate', icon: 'nav', run: () => jump('projects') },
-      { id: 'nav-edu', label: 'Jump to Education & Awards', group: 'Navigate', icon: 'nav', run: () => jump('education') },
-      { id: 'nav-contact', label: 'Jump to Contact', group: 'Navigate', icon: 'nav', run: () => jump('contact') },
       {
-        id: 'copy-email',
-        label: `Copy Email (${PROFILE.email})`,
-        group: 'Quick Actions',
-        icon: 'copy',
+        id: 'boot',
+        label: 'replay boot sequence',
+        run: () => {
+          onClose();
+          onReplayBoot();
+        },
+      },
+      {
+        id: 'email',
+        label: `copy ${PROFILE.email}`,
         run: () => {
           navigator.clipboard?.writeText(PROFILE.email);
           onClose();
         },
       },
-      {
-        id: 'open-resume',
-        label: 'Open Resume PDF',
-        group: 'Quick Actions',
-        icon: 'file',
-        run: () => {
-          window.open(PROFILE.resumeUrl, '_blank', 'noreferrer');
-          onClose();
-        },
-      },
     ];
-  }, [heroMode, onClose, onChangeHeroMode, onOpenProject, onReplayIntro]);
+  }, [theme, onClose, onToggleTheme, onOpenProject, onOpenResume, onReplayBoot]);
 
-  const filtered = actions.filter((a) =>
-    a.label.toLowerCase().includes(query.trim().toLowerCase())
+  if (!open) return null;
+
+  const filtered = commands.filter((c) =>
+    c.label.toLowerCase().includes(query.trim().toLowerCase())
   );
 
-  const renderIcon = (type: CommandAction['icon']) => {
-    switch (type) {
-      case 'mode':
-        return heroMode === 'visual' ? (
-          <Terminal className="h-4 w-4 text-cyan-400" />
-        ) : (
-          <Eye className="h-4 w-4 text-blue-400" />
-        );
-      case 'project':
-        return <Play className="h-4 w-4 text-blue-400" />;
-      case 'copy':
-        return <Copy className="h-4 w-4 text-cyan-400" />;
-      case 'file':
-        return <FileText className="h-4 w-4 text-blue-400" />;
-      default:
-        return <ArrowRight className="h-4 w-4 text-slate-400" />;
-    }
-  };
-
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24 backdrop-blur-md"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.16 }}
-            onClick={(e) => e.stopPropagation()}
-            className="neo-glass w-full max-w-lg overflow-hidden rounded-3xl border border-blue-400/25 bg-[#070b16]/95"
-          >
-            <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-              <Search className="h-4 w-4 text-slate-400" />
-              <input
-                autoFocus
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command, CLI mode, or project..."
-                className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-full p-1 text-slate-400 hover:text-white"
-                aria-label="Close Command Palette"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-24"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-code text-xs"
+      >
+        <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2.5">
+          <span className="text-[var(--accent)]">/</span>
+          <input
+            autoFocus
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="type command or section..."
+            className="w-full bg-transparent text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none"
+          />
+          <button type="button" onClick={onClose} className="text-[var(--ink-faint)] hover:text-[var(--ink)]">
+            [esc]
+          </button>
+        </div>
 
-            <div className="max-h-80 overflow-y-auto p-2">
-              {filtered.length > 0 ? (
-                filtered.map((action) => (
-                  <button
-                    key={action.id}
-                    type="button"
-                    onClick={action.run}
-                    className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-sm text-slate-100 transition-colors hover:bg-blue-500/15"
-                  >
-                    <span className="flex items-center gap-3 font-medium">
-                      {renderIcon(action.icon)}
-                      <span>{action.label}</span>
-                    </span>
-                    <span className="font-mono-code text-[10px] uppercase text-slate-500">
-                      {action.group}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p className="py-8 text-center font-mono-code text-xs text-slate-400">
-                  No matching commands found.
-                </p>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border)]">
+          {filtered.length > 0 ? (
+            filtered.map((cmd) => (
+              <button
+                key={cmd.id}
+                type="button"
+                onClick={cmd.run}
+                className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink)]"
+              >
+                <span>{cmd.label}</span>
+                <span className="text-[10px] text-[var(--accent)]">enter</span>
+              </button>
+            ))
+          ) : (
+            <p className="p-4 text-center text-[var(--ink-faint)]">no matches</p>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

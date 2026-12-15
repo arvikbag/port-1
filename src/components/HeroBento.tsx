@@ -178,8 +178,25 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-6xl">
             Arvik Bag
-            <span className="font-serif-display mt-1 block text-3xl font-normal italic text-[var(--accent)] sm:text-5xl">
+            <span className="font-serif-display relative mt-1 inline-block text-3xl font-normal italic text-[var(--accent)] sm:text-5xl">
               Full-Stack &amp; Python Developer.
+              {/* Hand-crafted self-drawing SVG signature stroke */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 14"
+                fill="none"
+                className="mt-1 h-3 w-full max-w-[300px] overflow-visible"
+              >
+                <motion.path
+                  d="M2 9 C75 2, 195 12, 318 4"
+                  stroke="var(--accent-warm)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
             </span>
           </h1>
 
@@ -311,6 +328,33 @@ export function HeroBento({ onOpenResume, onNotify }: HeroBentoProps) {
             className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-orange-400/20 via-blue-400/15 to-emerald-400/15 blur-2xl"
           />
           <div className="studio-card relative overflow-hidden rounded-3xl p-4">
+            {/* Rotating Editorial Circular Seal */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute top-6 right-6 z-10 flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm"
+            >
+              <svg viewBox="0 0 100 100" className="h-full w-full">
+                <defs>
+                  <path
+                    id="sealPath"
+                    d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                  />
+                </defs>
+                <text
+                  fill="#0f172a"
+                  fontSize="10.2"
+                  fontWeight="700"
+                  letterSpacing="2.2"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  <textPath href="#sealPath">PYTHON • FULL-STACK • CSBS •</textPath>
+                </text>
+              </svg>
+              <span className="absolute h-2 w-2 rounded-full bg-[#ea580c]" />
+            </motion.div>
+
             <div className="overflow-hidden rounded-2xl bg-[#f5f1ea]">
               <img
                 src={PROFILE.avatarUrl}

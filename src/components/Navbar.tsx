@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { Command, FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
@@ -10,11 +11,11 @@ interface NavbarProps {
 }
 
 const LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'DSA Lab', href: '#dsa-lab' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#about', id: 'about' },
+  { label: 'Skills', href: '#skills', id: 'skills' },
+  { label: 'Projects', href: '#projects', id: 'projects' },
+  { label: 'DSA Lab', href: '#dsa-lab', id: 'dsa-lab' },
+  { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
 export function Navbar({
@@ -24,10 +25,22 @@ export function Navbar({
   onOpenResume,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 240, damping: 32, restDelta: 0.001 });
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+      const pos = window.scrollY + 180;
+      document.querySelectorAll<HTMLElement>('section[id]').forEach((sec) => {
+        if (pos >= sec.offsetTop && pos < sec.offsetTop + sec.offsetHeight) {
+          setActiveId(sec.id);
+        }
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
@@ -37,11 +50,18 @@ export function Navbar({
     <header
       className={`sticky top-0 z-40 transition-all duration-200 ${
         scrolled
-          ? 'border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md'
+          ? 'border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md'
           : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      {/* Subtle 2px Top Scroll Progress Line */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="h-[2px] origin-left bg-gradient-to-r from-[var(--accent)] to-[var(--accent-warm)]"
+      />
+
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#home" className="flex items-center gap-2.5 focus:outline-none">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base italic text-[var(--bg)]">
             ab
@@ -52,15 +72,29 @@ export function Navbar({
         </a>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Primary Navigation">
-          {LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-xs font-semibold text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {LINKS.map((link) => {
+            const isActive = activeId === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`relative py-1 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'text-[var(--ink)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-bar"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute right-0 -bottom-0.5 left-0 h-[2px] rounded-full bg-[var(--accent)]"
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">

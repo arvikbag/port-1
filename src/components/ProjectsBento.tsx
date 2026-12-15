@@ -315,7 +315,15 @@ function ProjectCard({
       : { icon: <ShieldCheck className="h-5 w-5" />, bg: 'bg-orange-500/12 text-orange-600 dark:text-orange-400', strip: 'border-t-orange-500' };
 
   return (
-    <div className={`studio-card studio-card-hover flex h-full flex-col justify-between rounded-3xl border-t-2 ${iconStyle.strip} p-6 sm:p-7`}>
+    <div className={`studio-card studio-card-hover relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-t-2 ${iconStyle.strip} p-6 sm:p-7`}>
+      {/* Subtle Editorial Number Watermark */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3 right-5 font-serif-display text-5xl italic text-[var(--ink)] opacity-[0.06] select-none"
+      >
+        {project.number}
+      </span>
+
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -442,6 +450,11 @@ function ProjectCard({
 
 export function ProjectsBento({ onOpenProject }: ProjectsBentoProps) {
   const [repos, setRepos] = useState<RepoItem[]>(FALLBACK_REPOS);
+  const [filter, setFilter] = useState<string>('All');
+
+  const categories = ['All', 'Web Application', 'Systems & OOP', 'Data & Risk Logic'];
+  const filteredProjects =
+    filter === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
   useEffect(() => {
     let active = true;
@@ -474,19 +487,35 @@ export function ProjectsBento({ onOpenProject }: ProjectsBentoProps) {
           </h2>
         </div>
 
-        <a
-          href={PROFILE.github}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
-        >
-          View all on GitHub <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setFilter(cat)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                filter === cat
+                  ? 'bg-[var(--ink)] text-[var(--bg)]'
+                  : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {cat === 'All' ? 'All (3)' : cat}
+            </button>
+          ))}
+          <a
+            href={PROFILE.github}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+          >
+            GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {PROJECTS.map((project, idx) => {
-          const wide = idx === 2;
+        {filteredProjects.map((project) => {
+          const wide = project.id === 'trustlens' || filteredProjects.length === 1;
           return (
             <div key={project.id} className={wide ? 'lg:col-span-12' : 'lg:col-span-6'}>
               <ProjectCard project={project} wide={wide} onOpenProject={onOpenProject} />

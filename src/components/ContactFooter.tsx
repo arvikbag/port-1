@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Phone, Send } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Phone, Send, Share2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void }) {
@@ -37,8 +38,25 @@ export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void })
               </p>
               <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
                 Let&apos;s build something{' '}
-                <span className="font-serif-display font-normal italic text-[var(--accent-warm)]">
+                <span className="font-serif-display relative inline-block font-normal italic text-[var(--accent-warm)]">
                   great together.
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 12"
+                    fill="none"
+                    className="mt-0.5 h-2.5 w-full overflow-visible"
+                  >
+                    <motion.path
+                      d="M2 8 C50 2, 120 11, 178 4"
+                      stroke="var(--accent)"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </svg>
                 </span>
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)]">
@@ -187,10 +205,20 @@ export function ContactFooter({ onNotify }: { onNotify: (msg: string) => void })
             &copy; {new Date().getFullYear()} Arvik Bag • arvikbag.me
           </p>
 
-          <p className="font-mono-code text-[11px] text-[var(--ink-faint)]">
-            Press <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">/</kbd> or{' '}
-            <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">?</kbd>
-          </p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleCopy('url', window.location.href)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            >
+              <Share2 className="h-3 w-3 text-[var(--accent)]" />
+              <span>{copied === 'url' ? 'Link Copied' : 'Share'}</span>
+            </button>
+            <p className="font-mono-code hidden text-[11px] text-[var(--ink-faint)] sm:block">
+              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">/</kbd> or{' '}
+              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5">?</kbd>
+            </p>
+          </div>
         </div>
       </footer>
     </>

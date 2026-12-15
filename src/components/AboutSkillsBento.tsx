@@ -239,6 +239,7 @@ export function AboutSkillsBento() {
             </div>
           </div>
         )}
+        </div>
       </section>
 
       {/* Light Sky-Tinted Section: Skills & Tools */}
